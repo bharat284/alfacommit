@@ -1,0 +1,105 @@
+---
+import ReportLayout from "../../components/research/ReportLayout.astro";
+import Figure from "../../components/research/Figure.astro";
+import Bars from "../../components/research/Bars.astro";
+import Columns from "../../components/research/Columns.astro";
+import DotGrid from "../../components/research/DotGrid.astro";
+import Stats from "../../components/research/Stats.astro";
+
+const refs = ["idcLenovo", "gartnerProd", "spGlobal2025", "mitNanda", "gartnerGenAiPoc", "gartnerAiReady", "gartnerAgentic", "deloitteLshc"];
+const n = (id: string) => refs.indexOf(id) + 1;
+const c = (id: string) => `<a href="#ref-${n(id)}">[${n(id)}]</a>`;
+const findings = [
+  `For every <strong>33</strong> AI proofs of concept a company launched, only <strong>4</strong> reached production ${c("idcLenovo")}.`,
+  `On average <strong>48%</strong> of AI projects make it into production, and it takes about <strong>8 months</strong> to go from prototype to production ${c("gartnerProd")}.`,
+  `The share of companies abandoning most of their AI initiatives jumped from <strong>17%</strong> to <strong>42%</strong> in a year; the average firm scrapped <strong>46%</strong> of its POCs ${c("spGlobal2025")}.`,
+  `Buying from specialist vendors or partnering succeeded about <strong>67%</strong> of the time; internal builds about one-third as often ${c("mitNanda")}.`,
+  `Gartner's stated reasons for abandonment: poor data quality, weak risk controls, rising costs and unclear business value ${c("gartnerGenAiPoc")}.`,
+];
+---
+<ReportLayout slug="poc-to-production" refs={refs} findings={findings} updated="20 December 2026">
+  <Stats stats={[
+    { value: "4 of 33", label: "AI proofs of concept reached production", ref: n("idcLenovo") },
+    { value: "48%", label: "average share of AI projects that make it into production", ref: n("gartnerProd") },
+    { value: "8 months", label: "average time from AI prototype to production", ref: n("gartnerProd") },
+    { value: "42%", label: "of companies abandoned most AI initiatives in 2025, up from 17%", ref: n("spGlobal2025") },
+  ]} />
+
+  <h2>1. Most pilots never reach users</h2>
+  <p>Studies measure this in different ways, and the numbers differ. All of them point the same way: more AI work is lost between demo and production than at any other stage.</p>
+  <div class="rgrid">
+    <Figure title="For every 33 proofs of concept, 4 reach production" sub="AI proofs of concept launched vs. graduated to production" src={["idcLenovo"]} refs={refs}
+      table={{ head: ["Outcome", "Count"], rows: [["Reached production", "4"], ["Did not reach production", "29"]] }}>
+      <DotGrid total={33} hit={4} hitLabel="Reached production" restLabel="Stopped before production" />
+    </Figure>
+    <Figure title="Different studies, same direction" sub="Share of AI pilots or projects lost before delivering in production, as each study defines it" src={["gartnerProd", "spGlobal2025", "idcLenovo", "mitNanda"]} refs={refs}
+      note="Not like-for-like: each bar uses its own study's definition. Gartner's 52% is derived from its 48% reaching production."
+      table={{ head: ["Study and measure", "Share"], rows: [["Gartner 2024: AI projects that do not make it into production (100% − 48%)", "52%"], ["S&P Global 2025: POCs scrapped before production (average firm)", "46%"], ["IDC 2025: POCs that do not reach widescale deployment", "88%"], ["MIT NANDA 2025: gen AI pilots with no measurable P&L impact", "95%"]] }}>
+      <Bars rows={[
+        { label: "S&P Global: POCs scrapped before production", value: 46 },
+        { label: "Gartner: projects not reaching production", value: 52, text: "52%*" , tip: "Gartner: 100% − 48% reaching production = 52% (derived)" },
+        { label: "IDC: POCs not reaching wide deployment", value: 88 },
+        { label: "MIT NANDA: gen AI pilots with no P&L impact", value: 95, emph: true },
+      ]} />
+    </Figure>
+  </div>
+
+  <h2>2. Abandonment is rising, not falling</h2>
+  <div class="rgrid">
+    <Figure title="Companies scrapping most of their AI initiatives" sub="Share of businesses, S&P Global survey" src={["spGlobal2025"]} refs={refs}
+      table={{ head: ["Year", "Share abandoning most AI initiatives"], rows: [["2024", "17%"], ["2025", "42%"]] }}>
+      <Columns cols={[{ label: "2024", value: 17 }, { label: "2025", value: 42, emph: true }]} max={60} />
+    </Figure>
+    <Figure title="Gartner's forecasts for abandoned AI work" sub="Predicted share of projects abandoned or cancelled" src={["gartnerGenAiPoc", "gartnerAiReady", "gartnerAgentic"]} refs={refs}
+      note="These are forecasts, not survey results."
+      table={{ head: ["Forecast", "Share"], rows: [["Gen AI projects abandoned after POC, by end of 2025", "at least 30%"], ["AI projects without AI-ready data abandoned, through 2026", "60%"], ["Agentic AI projects cancelled, by end of 2027", "over 40%"]] }}>
+      <Bars rows={[
+        { label: "Gen AI projects dropped after POC (by end-2025)", value: 30, text: "≥30%" },
+        { label: "Agentic AI projects cancelled (by end-2027)", value: 40, text: ">40%" },
+        { label: "AI projects without AI-ready data (through 2026)", value: 60, emph: true },
+      ]} />
+    </Figure>
+  </div>
+
+  <h2>3. What separates the projects that ship</h2>
+  <p>The clearest single signal in the MIT study is who builds it. Partnering with specialists roughly doubled to tripled success compared with building everything in-house. In Gartner's survey, the top obstacle (49%) was estimating and showing the value of AI projects <a href={`#ref-${n("gartnerProd")}`}>[{n("gartnerProd")}]</a>.</p>
+  <div class="rgrid">
+    <Figure title="Buy or partner vs. build alone" sub="Share of gen AI deployments that succeed, MIT NANDA" src={["mitNanda"]} refs={refs}
+      note="Internal builds are reported as succeeding 'one-third as often'; ~22% is our arithmetic (67% ÷ 3)."
+      table={{ head: ["Approach", "Success rate"], rows: [["Vendor purchase or partnership", "about 67%"], ["Internal build", "about 22% (derived)"]] }}>
+      <Bars rows={[
+        { label: "Vendor or partnership", value: 67, text: "~67%" },
+        { label: "Internal build", value: 22, text: "~22%*", emph: true, tip: "Internal build: about one-third as often as 67%, ≈ 22% (derived)" },
+      ]} />
+    </Figure>
+    <Figure title="Life sciences and health care: production is the next step" sub="Share of LSHC leaders with 40%+ of AI experiments in production" src={["deloitteLshc"]} refs={refs}
+      table={{ head: ["Measure", "Share"], rows: [["Have moved 40%+ of AI experiments into production", "28%"], ["Expect to reach that within 3–6 months", "57%"]] }}>
+      <Bars rows={[
+        { label: "Already moved 40%+ into production", value: 28, emph: true },
+        { label: "Expect to within 3–6 months", value: 57 },
+      ]} />
+    </Figure>
+  </div>
+
+  <div class="rcall">
+    <h3>Why pilots stall</h3>
+    <p>Gartner names four reasons gen AI projects are abandoned after proof of concept <a href={`#ref-${n("gartnerGenAiPoc")}`}>[{n("gartnerGenAiPoc")}]</a>:</p>
+    <ul>
+      <li>Poor data quality</li>
+      <li>Inadequate risk controls</li>
+      <li>Escalating costs</li>
+      <li>Unclear business value</li>
+    </ul>
+  </div>
+  <div class="rcall">
+    <h3>A pilot built to reach production <span class="rguess">AlfaCommit view</span></h3>
+    <ul>
+      <li><strong>Real data from week one.</strong> Run the pilot on a governed slice of production data, not a clean sample.</li>
+      <li><strong>One success metric, agreed up front.</strong> A business number and a threshold, signed off before build starts.</li>
+      <li><strong>Security, compliance and validation in scope.</strong> In pharma and clinical work this means GxP and audit trails; in finance, model risk review.</li>
+      <li><strong>A cost model at production volume.</strong> Token, compute and support cost per transaction, not per demo.</li>
+      <li><strong>A named team to run it.</strong> Monitoring, incident response and retraining are part of the MVP, not phase two.</li>
+    </ul>
+    <p style="margin-top: 13px">Read more: <a href="/blog/ai-prototype-to-production-pilot-purgatory/">Does your AI prototype actually lead anywhere?</a> · <a href="/blog/llm-evaluation-how-to-evaluate-ai-models/">How to evaluate AI models</a></p>
+  </div>
+</ReportLayout>

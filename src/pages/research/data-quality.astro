@@ -1,0 +1,106 @@
+---
+import ReportLayout from "../../components/research/ReportLayout.astro";
+import Figure from "../../components/research/Figure.astro";
+import Bars from "../../components/research/Bars.astro";
+import Dumbbell from "../../components/research/Dumbbell.astro";
+import DotGrid from "../../components/research/DotGrid.astro";
+import Stacked from "../../components/research/Stacked.astro";
+import Stats from "../../components/research/Stats.astro";
+
+const refs = ["gartnerAiReady", "gartnerDq", "precisely2026", "hbrDq", "bisBcbs239", "fdaWarning", "boeFca2024", "deloitteLshc"];
+const n = (id: string) => refs.indexOf(id) + 1;
+const findings = [
+  `<strong>63%</strong> of organizations do not have, or are unsure they have, the right data management practices for AI <a href="#ref-${n("gartnerAiReady")}">[${n("gartnerAiReady")}]</a>.`,
+  `<strong>59%</strong> do not measure data quality at all, and poor data quality costs an organization <strong>$12.9M a year</strong> on average <a href="#ref-${n("gartnerDq")}">[${n("gartnerDq")}]</a>.`,
+  `88% of large companies <em>say</em> their data is AI-ready, yet 43% name data readiness as their biggest AI barrier <a href="#ref-${n("precisely2026")}">[${n("precisely2026")}]</a>.`,
+  `Banking: only <strong>2 of 31</strong> global systemically important banks fully meet the Basel risk-data principles, a decade after they were set <a href="#ref-${n("bisBcbs239")}">[${n("bisBcbs239")}]</a>.`,
+  `Pharma: documentation and data-integrity failures were <strong>21%</strong> of FDA drug-manufacturing warning letters in 2010–2020 <a href="#ref-${n("fdaWarning")}">[${n("fdaWarning")}]</a>.`,
+];
+---
+<ReportLayout slug="data-quality" refs={refs} findings={findings} updated="20 December 2026">
+  <Stats stats={[
+    { value: "63%", label: "lack, or are unsure of, AI-ready data practices", ref: n("gartnerAiReady") },
+    { value: "59%", label: "of organizations do not measure data quality", ref: n("gartnerDq") },
+    { value: "$12.9M", label: "average yearly cost of poor data quality per organization", ref: n("gartnerDq") },
+    { value: "3%", label: "of companies' data met a basic quality bar in an HBR study", ref: n("hbrDq") },
+  ]} />
+
+  <h2>1. Confidence is high. Evidence is thinner.</h2>
+  <p>The 2026 Precisely and Drexel survey asked 505 data leaders whether they were ready for AI. Almost all said yes. When the same people were asked what holds AI back, the same three things came up: data, infrastructure and skills.</p>
+  <div class="rgrid">
+    <Figure wide title="We are ready, say leaders. Then they name the same gaps as barriers." sub="Share of data and analytics leaders who claim readiness vs. share who cite the same area as a top AI barrier" src={["precisely2026"]} refs={refs}
+      table={{ head: ["Area", "Claim readiness", "Cite as a top barrier"], rows: [["Data", "88%", "43%"], ["Infrastructure", "87%", "42%"], ["Skills", "86%", "41%"]] }}>
+      <Dumbbell aLabel="Claim to be ready" bLabel="Cite it as a top AI barrier" rows={[
+        { label: "Data readiness", a: 88, b: 43 },
+        { label: "Infrastructure", a: 87, b: 42 },
+        { label: "Skills", a: 86, b: 41 },
+      ]} />
+    </Figure>
+    <Figure title="Top data integrity challenges" sub="Share of leaders naming each as a top challenge" src={["precisely2026"]} refs={refs}
+      table={{ head: ["Challenge", "Share"], rows: [["Data privacy and security", "39%"], ["Data quality", "38%"], ["Data integration", "32%"], ["Data governance", "31%"]] }}>
+      <Bars rows={[
+        { label: "Privacy and security", value: 39 },
+        { label: "Data quality", value: 38, emph: true },
+        { label: "Data integration", value: 32 },
+        { label: "Data governance", value: 31 },
+      ]} />
+    </Figure>
+    <Figure title="Data quality work for AI has not started everywhere" sub="Status of data quality initiatives that support AI" src={["precisely2026"]} refs={refs}
+      table={{ head: ["Status", "Share"], rows: [["Executing", "55%"], ["Planning or evaluating", "30%"], ["Not started", "16%"]] }}>
+      <Stacked segs={[{ label: "Executing", value: 55 }, { label: "Planning or evaluating", value: 30 }, { label: "Not started", value: 16 }]} />
+    </Figure>
+  </div>
+
+  <h2>2. Governance is what turns data into trusted data</h2>
+  <p>Trust in data climbs with maturity, and companies with a governance program report much higher trust. Yet 48% have not set up programs to govern the data used for AI <a href={`#ref-${n("precisely2026")}`}>[{n("precisely2026")}]</a>.</p>
+  <div class="rgrid">
+    <Figure title="High trust in data, by AI maturity" sub="Share reporting high trust in the data used for decisions" src={["precisely2026"]} refs={refs}
+      table={{ head: ["Maturity group", "High trust"], rows: [["Innovators", "72%"], ["Experimenters", "61%"], ["Planners", "40%"], ["Laggards", "0%"]] }}>
+      <Bars rows={[
+        { label: "Innovators", value: 72 },
+        { label: "Experimenters", value: 61 },
+        { label: "Planners", value: 40 },
+        { label: "Laggards", value: 0, emph: true },
+      ]} />
+    </Figure>
+    <Figure title="Governance programs lift trust" sub="Share reporting high trust in data" src={["precisely2026"]} refs={refs}
+      table={{ head: ["Group", "High trust"], rows: [["With a data governance program", "71%"], ["Without one", "50%"]] }}>
+      <Bars rows={[
+        { label: "With a governance program", value: 71 },
+        { label: "Without one", value: 50, emph: true },
+      ]} />
+    </Figure>
+  </div>
+
+  <h2>3. In regulated industries, data quality is a compliance issue</h2>
+  <p>Our clients work in finance, pharma, clinical, trading and education. In the first three, poor data is not only a cost. It is a finding from a regulator.</p>
+  <div class="rgrid">
+    <Figure title="Banking: 2 of 31 global banks fully meet BCBS 239" sub="Global systemically important banks rated fully compliant with all risk data aggregation and reporting principles, 2023" src={["bisBcbs239"]} refs={refs}
+      note="Most of the other 29 were rated largely compliant; no single principle was fully met by every bank."
+      table={{ head: ["Rating", "Banks"], rows: [["Fully compliant with all principles", "2"], ["Not yet fully compliant", "29"]] }}>
+      <DotGrid total={31} hit={2} hitLabel="Fully compliant" restLabel="Not yet fully compliant" />
+    </Figure>
+    <Figure title="Pharma: why the FDA writes warning letters" sub="Share of CGMP warning letters to drug manufacturers by top cited area, 2010–2020" src={["fdaWarning"]} refs={refs}
+      note="Data integrity is counted under documentation practices in this study."
+      table={{ head: ["Area", "Share of letters"], rows: [["Process validation", "26%"], ["Documentation practices (incl. data integrity)", "21%"]] }}>
+      <Bars rows={[
+        { label: "Process validation", value: 26 },
+        { label: "Documentation and data integrity", value: 21, emph: true },
+      ]} max={40} />
+    </Figure>
+  </div>
+  <Stats stats={[
+    { value: "4 of 5", label: "top AI risks named by UK financial firms are about data (privacy, quality, security, bias)", ref: n("boeFca2024") },
+    { value: "34%", label: "of life sciences and health care leaders rate their data management highly prepared for AI", ref: n("deloitteLshc") },
+  ]} />
+
+  <div class="rcall">
+    <h3>What this means for you <span class="rguess">AlfaCommit view</span></h3>
+    <ul>
+      <li>Measure before you model. If you cannot show a data quality score for the tables an AI use case reads, you are in the 59%.</li>
+      <li>Tie governance to the AI use case, not to a policy document. The trust gap between governed and ungoverned data is 21 points.</li>
+      <li>In banking, pharma and clinical work, build lineage and audit trails in from day one. It is cheaper than remediation after an inspection.</li>
+    </ul>
+    <p style="margin-top: 13px">Read more: <a href="/blog/stop-wrestling-with-data-ai-business-innovation/">Stop wrestling with data</a> · <a href="/blog/fair-data-principles-ai-ready-data/">FAIR data principles</a></p>
+  </div>
+</ReportLayout>

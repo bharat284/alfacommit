@@ -1,0 +1,14 @@
+---
+// A row of headline numbers, each with its citation.
+interface Stat { value: string; label: string; ref: number }
+interface Props { stats: Stat[] }
+const { stats } = Astro.props;
+---
+<div class="stats">
+  {stats.map((s) => (
+    <div class="stats__tile">
+      <span class="stats__v">{s.value}</span>
+      <span class="stats__l">{s.label} <a href={`#ref-${s.ref}`}>[{s.ref}]</a></span>
+    </div>
+  ))}
+</div>

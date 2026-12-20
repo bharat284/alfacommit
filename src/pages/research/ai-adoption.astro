@@ -1,0 +1,124 @@
+---
+import ReportLayout from "../../components/research/ReportLayout.astro";
+import Figure from "../../components/research/Figure.astro";
+import Bars from "../../components/research/Bars.astro";
+import Columns from "../../components/research/Columns.astro";
+import Dumbbell from "../../components/research/Dumbbell.astro";
+import Stacked from "../../components/research/Stacked.astro";
+import Stats from "../../components/research/Stats.astro";
+
+const refs = ["stanford2025", "mckinsey2025", "mckinsey2026", "census2026", "boeFca2024", "mckinseyLs", "deloitteLshc", "gartnerAgentic", "gartnerProd"];
+const n = (id: string) => refs.indexOf(id) + 1;
+const c = (id: string) => `<a href="#ref-${n(id)}">[${n(id)}]</a>`;
+const findings = [
+  `Reported AI use rose from <strong>55%</strong> of organizations in 2023 to <strong>88%</strong> in 2025 ${c("stanford2025")} ${c("mckinsey2025")}.`,
+  `But only about <strong>one in three</strong> had begun scaling AI across the enterprise in 2025, and <strong>39%</strong> saw any EBIT impact ${c("mckinsey2025")}.`,
+  `From 2025 to 2026 scaling rose to <strong>44%</strong>, while EBIT impact stayed flat (<strong>37%</strong>) and high performers stayed at about <strong>6%</strong> ${c("mckinsey2026")}.`,
+  `Official statistics tell a quieter story: <strong>19.8%</strong> of U.S. businesses used AI in May 2026; <strong>33.9%</strong> in finance and insurance ${c("census2026")}.`,
+  `Life sciences: every leader surveyed had experimented with gen AI, <strong>32%</strong> had taken steps to scale it, and <strong>5%</strong> saw consistent, significant financial value ${c("mckinseyLs")}.`,
+];
+---
+<ReportLayout slug="ai-adoption" refs={refs} findings={findings} updated="20 December 2026">
+  <Stats stats={[
+    { value: "88%", label: "of organizations use AI in at least one function (2025)", ref: n("mckinsey2025") },
+    { value: "~1 in 3", label: "had begun scaling AI across the enterprise (2025)", ref: n("mckinsey2025") },
+    { value: "6%", label: "are AI high performers, with 5%+ of EBIT from AI", ref: n("mckinsey2026") },
+    { value: "49%", label: "say the top obstacle is estimating and showing AI's value", ref: n("gartnerProd") },
+  ]} />
+
+  <h2>1. Adoption looks almost universal</h2>
+  <p>In global executive surveys, the share of organizations using AI somewhere has climbed fast. Generative AI drove most of it: its use in at least one business function went from 33% in 2023 to 71% in 2024 <a href={`#ref-${n("stanford2025")}`}>[{n("stanford2025")}]</a>.</p>
+  <div class="rgrid">
+    <Figure title="Organizations using AI in at least one function" sub="Share of survey respondents, by survey year" src={["stanford2025", "mckinsey2025"]} refs={refs}
+      note="2023–2024 from Stanford's AI Index (McKinsey survey data); 2025 from McKinsey."
+      table={{ head: ["Year", "Using AI"], rows: [["2023", "55%"], ["2024", "78%"], ["2025", "88%"]] }}>
+      <Columns cols={[{ label: "2023", value: 55 }, { label: "2024", value: 78 }, { label: "2025", value: 88 }]} />
+    </Figure>
+    <Figure title="Generative AI use more than doubled in a year" sub="Share using gen AI in at least one business function" src={["stanford2025"]} refs={refs}
+      table={{ head: ["Year", "Using gen AI"], rows: [["2023", "33%"], ["2024", "71%"]] }}>
+      <Columns cols={[{ label: "2023", value: 33 }, { label: "2024", value: 71 }]} />
+    </Figure>
+  </div>
+
+  <h2>2. From "using AI" to "making money from AI"</h2>
+  <p>Using AI is not the same as running it at scale, and running it is not the same as seeing it on the profit line. Each step loses most of the field.</p>
+  <div class="rgrid">
+    <Figure wide title="The AI value funnel, 2025" sub="Share of organizations at each stage" src={["mckinsey2025"]} refs={refs}
+      note="McKinsey reports scaling as 'about one-third'; shown here as 33%."
+      table={{ head: ["Stage", "Share"], rows: [["Use AI in at least one function", "88%"], ["See any EBIT impact from AI", "39%"], ["Have begun scaling AI across the enterprise", "about 33%"], ["Scaling an AI agent system somewhere", "23%"], ["AI high performers (5%+ of EBIT from AI)", "about 6%"]] }}>
+      <Bars rows={[
+        { label: "Use AI in at least one function", value: 88 },
+        { label: "See any EBIT impact from AI", value: 39 },
+        { label: "Have begun scaling AI enterprise-wide", value: 33, text: "~33%" },
+        { label: "Scaling an AI agent system somewhere", value: 23 },
+        { label: "High performers: 5%+ of EBIT from AI", value: 6, text: "~6%", emph: true },
+      ]} />
+    </Figure>
+    <Figure wide title="One year on: more scale, not more profit" sub="Same measures, McKinsey's 2025 vs. 2026 surveys" src={["mckinsey2025", "mckinsey2026"]} refs={refs}
+      note="2025 scaling is 'about one-third', shown as 33%."
+      table={{ head: ["Measure", "2025", "2026"], rows: [["Scaling AI across the enterprise", "about 33%", "44%"], ["Using AI in 3+ functions", "51%", "56%"], ["Any EBIT impact from AI", "39%", "37%"], ["AI high performers", "about 6%", "about 6%"]] }}>
+      <Dumbbell aLabel="2025" bLabel="2026" rows={[
+        { label: "Scaling AI enterprise-wide", a: 33, b: 44 },
+        { label: "Using AI in 3+ functions", a: 51, b: 56 },
+        { label: "Any EBIT impact from AI", a: 39, b: 37 },
+        { label: "AI high performers", a: 6, b: 6 },
+      ]} />
+    </Figure>
+  </div>
+
+  <h2>3. What official statistics say</h2>
+  <p>Executive surveys over-sample large, AI-curious firms. The U.S. Census Bureau asks a representative sample of all businesses whether they use AI to produce goods or services. The answer is far lower, though finance is well above average.</p>
+  <div class="rgrid">
+    <Figure wide title="Share of U.S. businesses using AI, May 2026" sub="Census Business Trends and Outlook Survey, by sector and firm size" src={["census2026"]} refs={refs}
+      note="Different question from the executive surveys above: this counts all firms, including very small ones. Retail is reported as 'about 14%'."
+      table={{ head: ["Group", "Using AI"], rows: [["Information sector", "39.7%"], ["Firms with 250+ employees", "37%"], ["Finance and insurance", "33.9%"], ["All U.S. businesses", "19.8%"], ["Retail trade", "about 14%"]] }}>
+      <Bars rows={[
+        { label: "Information sector", value: 39.7 },
+        { label: "Firms with 250+ employees", value: 37 },
+        { label: "Finance and insurance", value: 33.9, emph: true },
+        { label: "All U.S. businesses", value: 19.8 },
+        { label: "Retail trade", value: 14, text: "~14%" },
+      ]} max={50} />
+    </Figure>
+  </div>
+
+  <h2>4. Our domains: finance and life sciences</h2>
+  <div class="rgrid">
+    <Figure title="UK financial services: AI is now mainstream" sub="Share of firms using AI, Bank of England and FCA surveys" src={["boeFca2024"]} refs={refs}
+      note="A further 14% (2022) and 10% (2024) planned to use AI within three years."
+      table={{ head: ["Survey", "Using AI", "Planning within 3 years"], rows: [["2022", "58%", "14%"], ["2024", "75%", "10%"]] }}>
+      <Columns cols={[{ label: "2022", value: 58 }, { label: "2024", value: 75 }]} />
+    </Figure>
+    <Figure title="Pharma and medtech: experiments everywhere, value rare" sub="Share of life sciences leaders, gen AI, late 2024" src={["mckinseyLs"]} refs={refs}
+      table={{ head: ["Stage", "Share"], rows: [["Have experimented with gen AI", "100%"], ["Have taken steps to scale", "32%"], ["See consistent, significant financial value", "5%"]] }}>
+      <Bars rows={[
+        { label: "Have experimented", value: 100 },
+        { label: "Have taken steps to scale", value: 32 },
+        { label: "Consistent, significant value", value: 5, emph: true },
+      ]} />
+    </Figure>
+    <Figure title="Life sciences and health care: hope vs. results" sub="Share of LSHC leaders, AI and revenue growth, 2025" src={["deloitteLshc"]} refs={refs}
+      table={{ head: ["Measure", "Share"], rows: [["Hope to grow revenue through AI", "77%"], ["Already growing revenue through AI", "18%"]] }}>
+      <Bars rows={[
+        { label: "Hope to grow revenue with AI", value: 77 },
+        { label: "Already growing revenue with AI", value: 18, emph: true },
+      ]} />
+    </Figure>
+    <Figure title="Agentic AI: most are holding back" sub="Organizations' investment in agentic AI, January 2025 poll" src={["gartnerAgentic"]} refs={refs}
+      note="Poll of webinar attendees, not a random sample."
+      table={{ head: ["Investment", "Share"], rows: [["Conservative", "42%"], ["Wait and see or unsure", "31%"], ["Significant", "19%"], ["None", "8%"]] }}>
+      <Stacked segs={[{ label: "Significant", value: 19 }, { label: "Conservative", value: 42 }, { label: "Wait and see or unsure", value: 31 }, { label: "None", value: 8 }]} />
+    </Figure>
+  </div>
+  <p class="rtext" style="font-size: 15px; color: var(--ac-muted); margin-top: 21px">Education and trading: we did not find a recent, free-to-read survey with comparable numbers. The main higher-education study (EDUCAUSE 2025 AI Landscape) is members-only. Trading firms are included in the Bank of England and FCA financial services sample above.</p>
+
+  <div class="rcall">
+    <h3>What this means for you <span class="rguess">AlfaCommit view</span></h3>
+    <ul>
+      <li>"We use AI" is now table stakes. The question that matters is which use cases move a business number, and how you measure it.</li>
+      <li>High performers redesign workflows around AI, not just add a chatbot. Start with one process end to end.</li>
+      <li>Budget for running AI, not only building it: monitoring, cost control and support decide whether value lasts.</li>
+    </ul>
+    <p style="margin-top: 13px">Read more: <a href="/blog/ai-is-the-future-are-we-ready/">AI is the future. Are we ready?</a> · <a href="/blog/ready-for-technology-change-ai-adoption/">The human side of new technology</a></p>
+  </div>
+</ReportLayout>

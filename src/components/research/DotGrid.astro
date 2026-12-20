@@ -1,0 +1,16 @@
+---
+// n dots, the first `hit` filled: "4 of 33".
+interface Props { total: number; hit: number; hitLabel: string; restLabel: string }
+const { total, hit, hitLabel, restLabel } = Astro.props;
+---
+<div class="dots">
+  <ul class="legend" aria-label="Legend">
+    <li><span class="sw sw--emph"></span>{hitLabel} ({hit})</li>
+    <li><span class="sw sw--muted"></span>{restLabel} ({total - hit})</li>
+  </ul>
+  <div class="dots__grid" role="img" aria-label={`${hit} of ${total}: ${hitLabel}`}>
+    {Array.from({ length: total }, (_, i) => (
+      <span class={`dots__d${i < hit ? " is-hit" : ""}`} data-tip={i < hit ? `${hitLabel}` : `${restLabel}`}></span>
+    ))}
+  </div>
+</div>

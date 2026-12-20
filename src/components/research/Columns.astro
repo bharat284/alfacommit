@@ -1,0 +1,20 @@
+---
+// Vertical columns on a 0..max scale, one series. Labels under, values on top.
+interface Col { label: string; value: number; text?: string; emph?: boolean; tip?: string; sub?: string }
+interface Props { cols: Col[]; max?: number; unit?: string; height?: number }
+const { cols, max = 100, unit = "%", height = 233 } = Astro.props;
+---
+<div class="cols" style={`--h: ${height}px`}>
+  {cols.map((c) => {
+    const t = c.text ?? `${c.value}${unit}`;
+    return (
+      <div class="cols__col">
+        <span class="cols__plot">
+          <span class="cols__val">{t}</span>
+          <span class={`cols__bar${c.emph ? " is-emph" : ""}`} style={`height: ${Math.max((c.value / max) * 100, 0.6)}%`} tabindex="0" data-tip={c.tip ?? `${c.label}: ${t}`}></span>
+        </span>
+        <span class="cols__label">{c.label}{c.sub && <small>{c.sub}</small>}</span>
+      </div>
+    );
+  })}
+</div>

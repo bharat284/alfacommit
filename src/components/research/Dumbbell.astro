@@ -1,0 +1,26 @@
+---
+// Two values per row on one 0..100 axis (e.g. "what people claim" vs "what they report").
+interface Row { label: string; a: number; b: number }
+interface Props { rows: Row[]; aLabel: string; bLabel: string; unit?: string }
+const { rows, aLabel, bLabel, unit = "%" } = Astro.props;
+---
+<div class="dumb">
+  <ul class="legend" aria-label="Legend">
+    <li><span class="sw sw--a"></span>{aLabel}</li>
+    <li><span class="sw sw--b"></span>{bLabel}</li>
+  </ul>
+  {rows.map((r) => {
+    const lo = Math.min(r.a, r.b), hi = Math.max(r.a, r.b);
+    return (
+      <div class="dumb__row">
+        <span class="bars__label">{r.label}</span>
+        <span class="dumb__track">
+          <span class="dumb__link" style={`left: ${lo}%; width: ${hi - lo}%`}></span>
+          <span class="dumb__dot dumb__dot--a" style={`left: ${r.a}%`} tabindex="0" data-tip={`${r.label}, ${aLabel.toLowerCase()}: ${r.a}${unit}`}><span class="dumb__v">{r.a}{unit}</span></span>
+          <span class="dumb__dot dumb__dot--b" style={`left: ${r.b}%`} tabindex="0" data-tip={`${r.label}, ${bLabel.toLowerCase()}: ${r.b}${unit}`}><span class="dumb__v">{r.b}{unit}</span></span>
+        </span>
+      </div>
+    );
+  })}
+  <div class="dumb__row dumb__axis" aria-hidden="true"><span></span><span class="dumb__ticks"><span style="left: 0%">0%</span><span style="left: 50%">50%</span><span style="left: 100%">100%</span></span></div>
+</div>

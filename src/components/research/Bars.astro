@@ -1,0 +1,20 @@
+---
+// Horizontal bars on a 0..max scale. Direct value labels; emphasised rows in violet.
+interface Row { label: string; value: number; text?: string; emph?: boolean; tip?: string }
+interface Props { rows: Row[]; max?: number; unit?: string }
+const { rows, max = 100, unit = "%" } = Astro.props;
+---
+<div class="bars" role="list">
+  {rows.map((r) => {
+    const t = r.text ?? `${r.value}${unit}`;
+    return (
+      <div class="bars__row" role="listitem">
+        <span class="bars__label">{r.label}</span>
+        <span class="bars__track">
+          <span class={`bars__bar${r.emph ? " is-emph" : ""}`} style={`width: ${Math.max((r.value / max) * 100, 0.6)}%`} tabindex="0" data-tip={r.tip ?? `${r.label}: ${t}`}></span>
+          <span class="bars__val">{t}</span>
+        </span>
+      </div>
+    );
+  })}
+</div>

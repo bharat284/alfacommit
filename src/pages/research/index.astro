@@ -1,0 +1,27 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import { reports } from "../../data/research";
+import { site } from "../../site.config";
+import "../../styles/research.css";
+---
+<Base title={`Research | ${site.name}`} description="AlfaCommit research reports with charts on data quality, real AI adoption and moving AI from proof of concept to production. Every number is cited to a public source.">
+  <PageHero eyebrow="Research" title="The numbers behind data and AI." lead="We read the big public surveys so you don't have to. Three short reports with charts, every figure linked to its source, with a lens on finance, pharma, clinical, trading and education." />
+  <section style="padding: 89px 0; position: relative">
+    <div style="max-width: 1232px; margin: 0 auto; padding: 0 34px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 21px">
+      {reports.map((r) => (
+        <a href={`/research/${r.slug}/`} style="flex: 1 1 300px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #DDE2F2; border-radius: 13px; padding: 26px; display: flex; flex-direction: column; gap: 13px; text-decoration: none; color: #1B2340">
+          <span style="font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #6B45B8">{r.eyebrow}</span>
+          <span style="font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; letter-spacing: -.02em; font-size: 20px; line-height: 1.3">{r.title}</span>
+          <span style="display: flex; flex-direction: column; gap: 3px; padding: 13px 0; border-top: 1px solid #DDE2F2; border-bottom: 1px solid #DDE2F2">
+            <span style="font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; font-size: 42px; line-height: 1.05; letter-spacing: -.02em">{r.headline.value}</span>
+            <span style="font-size: 14px; line-height: 1.45; color: #4A5375">{r.headline.label}</span>
+          </span>
+          <span style="font-size: 16px; line-height: 1.6; color: #4A5375">{r.lead}</span>
+          <span style="margin-top: auto; color: #3D63D1; font-weight: 700; font-size: 14px">Read the report →</span>
+        </a>
+      ))}
+    </div>
+    <p style="max-width: 1232px; margin: 34px auto 0; padding: 0 34px; box-sizing: border-box; font-size: 14px; color: #4A5375">Updated 20 December 2026. Sources include Gartner, McKinsey, Stanford HAI, MIT NANDA, IDC, S&P Global, Deloitte, the U.S. Census Bureau, the Bank of England and FCA, the Basel Committee and peer-reviewed FDA research.</p>
+  </section>
+</Base>

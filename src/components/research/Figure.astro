@@ -1,0 +1,37 @@
+---
+// One chart block: title, takeaway, the chart (slot), source line and a data table.
+import { sources } from "../../data/research";
+interface Props {
+  title: string;
+  sub?: string;
+  src: string[];          // source ids used by this chart
+  refs: string[];         // the page's ordered source list (for [n] numbers)
+  note?: string;          // method note: derived values, definitions, guesses
+  table?: { head: string[]; rows: (string | number)[][] };
+  wide?: boolean;
+}
+const { title, sub, src, refs, note, table, wide = false } = Astro.props;
+const cites = src.map((id) => ({ n: refs.indexOf(id) + 1, s: sources[id] }));
+---
+<figure class={`rfig${wide ? " rfig--wide" : ""}`}>
+  <figcaption class="rfig__head">
+    <h3>{title}</h3>
+    {sub && <p>{sub}</p>}
+  </figcaption>
+  <div class="rfig__chart"><slot /></div>
+  <p class="rfig__src">
+    Source{cites.length > 1 ? "s" : ""}: {cites.map((c, i) => (
+      <>{i > 0 && "; "}{c.s.publisher}, {c.s.date} <a href={`#ref-${c.n}`}>[{c.n}]</a></>
+    ))}
+    {note && <span class="rfig__note"> · {note}</span>}
+  </p>
+  {table && (
+    <details class="rfig__table">
+      <summary>Show data table</summary>
+      <table>
+        <thead><tr>{table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>{table.rows.map((r) => <tr>{r.map((v, i) => (i === 0 ? <th scope="row">{v}</th> : <td>{v}</td>))}</tr>)}</tbody>
+      </table>
+    </details>
+  )}
+</figure>

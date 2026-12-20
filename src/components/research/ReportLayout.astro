@@ -1,0 +1,78 @@
+---
+// Shared frame for a research report: hero, key findings, body (slot), sources, CTA.
+import Base from "../../layouts/Base.astro";
+import PageHero from "../PageHero.astro";
+import { reports, sources } from "../../data/research";
+import { site } from "../../site.config";
+import "../../styles/research.css";
+
+interface Props { slug: string; refs: string[]; findings: string[]; updated: string }
+const { slug, refs, findings, updated } = Astro.props;
+const r = reports.find((x) => x.slug === slug)!;
+const others = reports.filter((x) => x.slug !== slug);
+const url = new URL(`/research/${slug}/`, Astro.site).href;
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "Report",
+  headline: r.title,
+  description: r.description,
+  url,
+  dateModified: updated,
+  author: { "@type": "Organization", name: site.name },
+  publisher: { "@type": "Organization", name: site.name },
+  citation: refs.map((id) => sources[id].url),
+};
+---
+<Base title={`${r.title} | ${site.name} Research`} description={r.description} ogType="article">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <PageHero eyebrow={r.eyebrow} title={r.title} lead={r.lead}>
+    <p style="margin: 21px 0 0; font-size: 14px; color: #C9D0EA">
+      <a href="/research/" style="color: #84CEEB; font-weight: 700; text-decoration: none">Research</a> · {site.name} analysis of public surveys · Updated {updated} · {refs.length} sources
+    </p>
+  </PageHero>
+  <div class="rwrap">
+    <section class="rsum" aria-labelledby="kf">
+      <h2 id="kf">Key findings</h2>
+      <ul>{findings.map((f) => <li set:html={f} />)}</ul>
+    </section>
+    <slot />
+    <h2 id="sources">Sources</h2>
+    <p class="rtext" style="font-size: 15px; color: var(--ac-muted)">We use only public, free-to-read material and link every number to where we found it. Survey samples differ (who was asked, where, and when), so compare figures across sources with care. Items marked <span class="rguess">AlfaCommit view</span> are our interpretation, not survey data.</p>
+    <ol class="rrefs">
+      {refs.map((id, i) => {
+        const s = sources[id];
+        return (
+          <li id={`ref-${i + 1}`}>
+            {s.publisher}. <a href={s.url} rel="noopener" target="_blank">{s.title}</a>. {s.date}.{s.sample && <span class="rrefs__s"> {s.sample}.</span>}
+          </li>
+        );
+      })}
+    </ol>
+    <aside class="rcta">
+      <h2>Want these numbers for your own data?</h2>
+      <p>We run short data and AI readiness assessments for finance, pharma, clinical, trading and education teams.</p>
+      <a href="/#contact">Book a discovery call</a>
+      {others.map((o) => <a class="ghost" href={`/research/${o.slug}/`}>{o.eyebrow.split(" · ")[1]} report →</a>)}
+    </aside>
+  </div>
+  <div class="rtip" id="rtip" role="status" aria-live="polite"></div>
+  <script>
+    // Hover / focus tooltip for any chart mark with data-tip.
+    const tip = document.getElementById("rtip")!;
+    const show = (el: HTMLElement, x: number, y: number) => {
+      tip.textContent = el.dataset.tip ?? "";
+      tip.classList.add("is-on");
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = `${Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8)}px`;
+      tip.style.top = `${Math.max(8, y - h - 13)}px`;
+    };
+    const hide = () => tip.classList.remove("is-on");
+    document.querySelectorAll<HTMLElement>("[data-tip]").forEach((el) => {
+      el.addEventListener("pointermove", (e) => show(el, e.clientX, e.clientY));
+      el.addEventListener("pointerleave", hide);
+      el.addEventListener("focus", () => { const b = el.getBoundingClientRect(); show(el, b.left + b.width / 2, b.top); });
+      el.addEventListener("blur", hide);
+    });
+    window.addEventListener("scroll", hide, { passive: true });
+  </script>
+</Base>

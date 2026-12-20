@@ -1,0 +1,20 @@
+---
+// One 100% bar split into a few parts, sequential shades of one hue, labelled inline + legend.
+interface Seg { label: string; value: number }
+interface Props { segs: Seg[]; unit?: string }
+const { segs, unit = "%" } = Astro.props;
+const total = segs.reduce((s, x) => s + x.value, 0);
+const shades = ["#2C4FB8", "#5680E9", "#AFC0F2", "#DCE3FA"];
+const ink = ["#FFFFFF", "#FFFFFF", "#1B2340", "#1B2340"];
+---
+<div class="stack">
+  <div class="stack__bar">
+    {segs.map((s, i) => (
+      <span class="stack__seg" style={`flex: ${s.value} 1 0; background: ${shades[i]}; color: ${ink[i]}`} tabindex="0" data-tip={`${s.label}: ${s.value}${unit}`}>{s.value}{unit}</span>
+    ))}
+  </div>
+  <ul class="legend" aria-label="Legend">
+    {segs.map((s, i) => <li><span class="sw" style={`background: ${shades[i]}`}></span>{s.label}</li>)}
+  </ul>
+  {total !== 100 && <p class="stack__note">Parts add to {total}% because of rounding in the source.</p>}
+</div>
