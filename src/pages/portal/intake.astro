@@ -1,0 +1,278 @@
+---
+import PortalShell from "../../components/PortalShell.astro";
+import { DOC_CATEGORIES, MAX_FILE_MB } from "../../lib/portal";
+
+const domains = ["Finance", "Pharma", "Clinical", "Trading", "Education", "Other"];
+const compliance = ["GxP", "21 CFR Part 11", "HIPAA", "GDPR", "DPDP Act (India)", "SEBI", "SOC 2", "Not sure"];
+const budgets = ["Under $10,000", "$10,000 to $25,000", "$25,000 to $75,000", "$75,000 to $150,000", "Over $150,000", "Not decided"];
+const types = [
+  { id: "consulting", name: "Consulting", text: "Advice, an assessment or a roadmap from our experts.", color: "#8860D0" },
+  { id: "standard", name: "Standard solution", text: "A proven AlfaCommit solution set up for your team.", color: "#8860D0" },
+  { id: "build", name: "Build from scratch", text: "A new application or data product designed for you.", color: "#5680E9" },
+  { id: "operations", name: "Operations", text: "We run, monitor and improve a system you already have.", color: "#5AB9EA" },
+];
+---
+<PortalShell title="New request" heading="Tell us what you need." lead="Four short steps. You can attach documents and your cost estimate at the end. We reply with next steps, and for builds a draft charter and BRD.">
+  <form id="intake" class="ac-card" novalidate>
+    <ol class="ac-steps" id="steps">
+      <li aria-current="step">1. Engagement</li>
+      <li>2. Your project</li>
+      <li>3. Scope and timing</li>
+      <li>4. Files and review</li>
+    </ol>
+    <p id="msg" class="ac-note err" role="alert" hidden style="margin-bottom: 21px"></p>
+
+    <fieldset data-step="0" class="ac-stack" style="border: 0; padding: 0; margin: 0">
+      <legend class="ac-h3" style="margin-bottom: 13px">How can we help?</legend>
+      <div class="ac-paths four">
+        {types.map((t) => (
+          <label class="ac-card ac-path" style={`--path-color: ${t.color}; padding: 21px; cursor: pointer`}>
+            <span class="ac-check"><input type="radio" name="engagement_type" value={t.id} required /> <strong>{t.name}</strong></span>
+            <span class="ac-muted ac-small">{t.text}</span>
+          </label>
+        ))}
+      </div>
+      <div class="ac-field"><label for="title">Project name</label><input class="ac-input" id="title" name="title" maxlength="120" required placeholder="For example: Clinical trial data dashboard" /></div>
+    </fieldset>
+
+    <fieldset data-step="1" class="ac-stack" hidden style="border: 0; padding: 0; margin: 0">
+      <legend class="ac-h3" style="margin-bottom: 13px">About your project</legend>
+      <div class="ac-field"><label for="problem">What problem are you solving, and for whom?</label><textarea class="ac-input" id="problem" name="problem" required maxlength="4000"></textarea></div>
+      <div class="ac-field"><label for="outcome">What does success look like?</label><textarea class="ac-input" id="outcome" name="outcome" maxlength="4000" placeholder="For example: reports ready by 9 AM daily, 50% less manual work"></textarea></div>
+      <div class="ac-row">
+        <div class="ac-field"><label for="domain">Industry</label><select class="ac-input" id="domain" name="domain">{domains.map((d) => <option>{d}</option>)}</select></div>
+        <div class="ac-field"><label for="users">Expected users</label><input class="ac-input" id="users" name="users" maxlength="60" placeholder="For example: 40 analysts" /></div>
+      </div>
+      <div class="ac-field"><label for="systems">Current systems and data sources</label><textarea class="ac-input" id="systems" name="systems" maxlength="4000" placeholder="Databases, files, SaaS tools, cloud provider"></textarea></div>
+      <fieldset style="border: 0; padding: 0; margin: 0">
+        <legend class="ac-label" style="margin-bottom: 8px">Compliance needs</legend>
+        <div class="ac-row" style="gap: 8px 21px">{compliance.map((c) => <label class="ac-check"><input type="checkbox" name="compliance" value={c} /> {c}</label>)}</div>
+      </fieldset>
+    </fieldset>
+
+    <fieldset data-step="2" class="ac-stack" hidden style="border: 0; padding: 0; margin: 0">
+      <legend class="ac-h3" style="margin-bottom: 13px">Scope and timing</legend>
+      <div class="ac-field"><label for="features">Must-have features or deliverables</label><textarea class="ac-input" id="features" name="features" maxlength="6000" placeholder="One per line"></textarea></div>
+      <div class="ac-field"><label for="nice">Nice to have</label><textarea class="ac-input" id="nice" name="nice" maxlength="4000" style="min-height: 80px"></textarea></div>
+      <div class="ac-row">
+        <div class="ac-field"><label for="start">Preferred start</label><input class="ac-input" type="date" id="start" name="start" /></div>
+        <div class="ac-field"><label for="deadline">Hard deadline (if any)</label><input class="ac-input" type="date" id="deadline" name="deadline" /></div>
+      </div>
+      <div class="ac-row">
+        <div class="ac-field"><label for="budget">Budget range</label><select class="ac-input" id="budget" name="budget">{budgets.map((b) => <option>{b}</option>)}</select></div>
+        <div class="ac-field"><label for="decision">Who approves the project?</label><input class="ac-input" id="decision" name="decision" maxlength="120" placeholder="Name and role" /></div>
+      </div>
+      <div class="ac-field"><label for="contact_pref">Best way to reach you</label><select class="ac-input" id="contact_pref" name="contact_pref"><option>Email</option><option>Phone call</option><option>Video call</option></select></div>
+    </fieldset>
+
+    <fieldset data-step="3" class="ac-stack" hidden style="border: 0; padding: 0; margin: 0">
+      <legend class="ac-h3" style="margin-bottom: 13px">Files and review</legend>
+      <div id="estimate-box" class="ac-note info" hidden>
+        <label class="ac-check"><input type="checkbox" id="attach-estimate" checked /> <span>Attach my cost calculator estimate: <strong id="estimate-summary"></strong></span></label>
+      </div>
+      <div class="ac-drop" id="drop">
+        <p style="margin: 0 0 8px"><strong>Attach documents</strong> (optional): existing BRDs, designs, data samples, RFPs.</p>
+        <label class="ac-btn ghost small" for="files">Choose files</label>
+        <input id="files" type="file" multiple style="position: absolute; left: -9999px" />
+        <p class="ac-hint" style="margin-top: 8px">Up to {MAX_FILE_MB} MB each. Do not upload passwords or patient-identifiable data.</p>
+      </div>
+      <div id="file-list" class="ac-stack" style="gap: 8px"></div>
+      <div>
+        <h3 class="ac-label" style="margin: 0 0 8px">Summary</h3>
+        <dl id="review" class="ac-small ac-dl" style="margin: 0; display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 6px 21px"></dl>
+      </div>
+    </fieldset>
+
+    <div style="display: flex; justify-content: space-between; gap: 13px; margin-top: 34px; flex-wrap: wrap">
+      <button type="button" class="ac-btn ghost" id="back" hidden>Back</button>
+      <span></span>
+      <button type="button" class="ac-btn" id="next">Next</button>
+      <button type="submit" class="ac-btn" id="submit" hidden>Send request</button>
+    </div>
+  </form>
+
+  <div id="done" class="ac-card" hidden>
+    <p class="ac-eyebrow" style="color: #1E6B44">Request sent</p>
+    <h2 class="ac-h2">Thank you. We have your request.</h2>
+    <p class="ac-muted" id="done-text">We will review it and reply with next steps. You can follow its status on your dashboard.</p>
+    <a class="ac-btn" href="/portal/">Go to dashboard</a>
+  </div>
+
+  <template id="file-row">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px 13px; align-items: center; border: 1px solid var(--ac-line); border-radius: 8px; padding: 8px 13px">
+      <span data-name style="flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere"></span>
+      <select class="ac-input" data-cat style="width: auto; min-height: 36px; padding: 4px 8px" aria-label="Document type">
+        {DOC_CATEGORIES.map((c) => <option>{c}</option>)}
+      </select>
+      <button type="button" class="ac-btn danger small" data-remove>Remove</button>
+    </div>
+  </template>
+</PortalShell>
+
+<script>
+  import { portal, requireProfile, el, fileSize, ENGAGEMENT_LABELS, MAX_FILE_MB, type EngagementType } from "../../lib/portal";
+  import { money, type Estimate } from "../../data/pricing";
+
+  const form = document.getElementById("intake") as HTMLFormElement;
+  const steps = Array.from(form.querySelectorAll<HTMLFieldSetElement>("fieldset[data-step]"));
+  const pills = Array.from(document.querySelectorAll<HTMLLIElement>("#steps li"));
+  const msg = document.getElementById("msg")!;
+  const btn = { back: document.getElementById("back") as HTMLButtonElement, next: document.getElementById("next") as HTMLButtonElement, submit: document.getElementById("submit") as HTMLButtonElement };
+  const params = new URLSearchParams(location.search);
+  const DRAFT = "ac_intake_draft";
+  let step = 0;
+  const files: { file: File; row: HTMLElement }[] = [];
+
+  // Preselect a path from links like /portal/intake/?type=build
+  const preType = params.get("type");
+  if (preType) form.querySelector<HTMLInputElement>(`input[name=engagement_type][value="${CSS.escape(preType)}"]`)?.click();
+
+  // Keep a draft so nothing is lost when the visitor signs in first.
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT) || "null");
+    if (draft) for (const [k, v] of Object.entries(draft)) {
+      const inputs = form.querySelectorAll<HTMLInputElement>(`[name="${CSS.escape(k)}"]`);
+      inputs.forEach((i) => {
+        if (i.type === "checkbox" || i.type === "radio") i.checked = (Array.isArray(v) ? v : [v]).includes(i.value);
+        else i.value = String(v);
+      });
+    }
+  } catch { /* ignore */ }
+
+  function values() {
+    const f = new FormData(form);
+    const out: Record<string, string | string[]> = {};
+    for (const k of new Set(f.keys())) {
+      const all = f.getAll(k).map(String);
+      out[k] = k === "compliance" ? all : all[0];
+    }
+    return out;
+  }
+  form.addEventListener("input", () => sessionStorage.setItem(DRAFT, JSON.stringify(values())));
+
+  // Estimate from the cost calculator, if there is one in this browser.
+  let estimate: Estimate | null = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem("ac_estimate") || "null");
+    if (saved?.estimate?.lines?.length) {
+      estimate = saved.estimate;
+      document.getElementById("estimate-box")!.hidden = false;
+      document.getElementById("estimate-summary")!.textContent = `${estimate!.lines.length} services, ${money(estimate!.firstYear)} first year`;
+      if (params.get("from") === "estimate" && !preType) form.querySelector<HTMLInputElement>('input[name=engagement_type][value="build"]')!.checked = true;
+    }
+  } catch { /* ignore */ }
+
+  function validate(i: number) {
+    for (const input of steps[i].querySelectorAll<HTMLInputElement>("[required]")) {
+      if (input.type === "radio") {
+        if (!form.querySelector(`input[name="${input.name}"]:checked`)) return "Choose how we can help.";
+      } else if (!input.value.trim()) {
+        input.focus();
+        return `Please answer “${form.querySelector(`label[for="${input.id}"]`)?.textContent ?? input.name}”`;
+      }
+    }
+    return "";
+  }
+
+  function go(i: number) {
+    step = i;
+    steps.forEach((s, n) => (s.hidden = n !== i));
+    pills.forEach((p, n) => {
+      p.classList.toggle("done", n < i);
+      if (n === i) p.setAttribute("aria-current", "step"); else p.removeAttribute("aria-current");
+    });
+    btn.back.hidden = i === 0;
+    btn.next.hidden = i === steps.length - 1;
+    btn.submit.hidden = i !== steps.length - 1;
+    msg.hidden = true;
+    if (i === steps.length - 1) renderReview();
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderReview() {
+    const v = values();
+    const dl = document.getElementById("review")!;
+    dl.replaceChildren();
+    const rows: [string, string][] = [
+      ["Engagement", ENGAGEMENT_LABELS[v.engagement_type as EngagementType] ?? "–"],
+      ["Project", String(v.title || "–")],
+      ["Industry", String(v.domain || "–")],
+      ["Compliance", (v.compliance as string[] | undefined)?.join(", ") || "None given"],
+      ["Start", String(v.start || "Flexible")],
+      ["Budget", String(v.budget || "–")],
+      ["Files", files.length ? `${files.length} attached` : "None"],
+    ];
+    for (const [k, val] of rows) dl.append(el("dt", { class: "ac-muted" }, k), el("dd", {}, val));
+  }
+
+  btn.next.addEventListener("click", () => {
+    const err = validate(step);
+    if (err) { msg.textContent = err; msg.hidden = false; return; }
+    go(step + 1);
+  });
+  btn.back.addEventListener("click", () => go(step - 1));
+
+  // Files
+  const tpl = document.getElementById("file-row") as HTMLTemplateElement;
+  const list = document.getElementById("file-list")!;
+  function addFiles(fl: FileList | null) {
+    for (const file of Array.from(fl ?? [])) {
+      if (file.size > MAX_FILE_MB * 1024 * 1024) { msg.textContent = `${file.name} is larger than ${MAX_FILE_MB} MB.`; msg.hidden = false; continue; }
+      const row = (tpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+      row.querySelector("[data-name]")!.textContent = `${file.name} (${fileSize(file.size)})`;
+      const entry = { file, row };
+      row.querySelector("[data-remove]")!.addEventListener("click", () => { files.splice(files.indexOf(entry), 1); row.remove(); renderReview(); });
+      files.push(entry);
+      list.append(row);
+    }
+    renderReview();
+  }
+  const input = document.getElementById("files") as HTMLInputElement;
+  input.addEventListener("change", () => { addFiles(input.files); input.value = ""; });
+  const drop = document.getElementById("drop")!;
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer?.files ?? null); });
+
+  // Must be signed in. The login page sends the visitor back here, with ?type kept.
+  const profilePromise = requireProfile();
+  profilePromise.catch(() => { /* redirecting to the login page */ });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    for (let i = 0; i < steps.length; i++) {
+      const err = validate(i);
+      if (err) { go(i); msg.textContent = err; msg.hidden = false; return; }
+    }
+    btn.submit.disabled = true;
+    btn.submit.textContent = "Sending…";
+    try {
+      await profilePromise;
+      const api = await portal();
+      const { engagement_type, title, ...details } = values();
+      const attach = (document.getElementById("attach-estimate") as HTMLInputElement).checked;
+      const req = await api.createRequest({
+        engagement_type: engagement_type as EngagementType,
+        title: String(title),
+        details,
+        estimate: attach ? estimate : null,
+      });
+      const failed: string[] = [];
+      for (const { file, row } of files) {
+        const category = row.querySelector<HTMLSelectElement>("[data-cat]")!.value;
+        try { await api.uploadDocument(file, { category, request_id: req.id }); } catch { failed.push(file.name); }
+      }
+      sessionStorage.removeItem(DRAFT);
+      form.hidden = true;
+      const done = document.getElementById("done")!;
+      done.hidden = false;
+      if (failed.length) document.getElementById("done-text")!.textContent = `Your request is saved, but these files did not upload: ${failed.join(", ")}. You can add them from your dashboard.`;
+      done.scrollIntoView({ behavior: "smooth" });
+    } catch (err) {
+      msg.textContent = (err as Error).message;
+      msg.hidden = false;
+      btn.submit.disabled = false;
+      btn.submit.textContent = "Send request";
+    }
+  });
+</script>

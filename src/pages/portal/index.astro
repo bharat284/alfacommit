@@ -1,0 +1,260 @@
+---
+import PortalShell from "../../components/PortalShell.astro";
+import { DOC_CATEGORIES, MAX_FILE_MB } from "../../lib/portal";
+---
+<PortalShell title="Dashboard" heading="Your projects with AlfaCommit." lead="Requests, status and documents in one place.">
+  <div id="loading" class="ac-card ac-muted">Loading…</div>
+  <p id="msg" class="ac-note" role="status" hidden style="margin-bottom: 21px"></p>
+
+  <div id="app" hidden>
+    <div class="ac-tabs" role="tablist">
+      <button type="button" class="ac-tab" role="tab" aria-selected="true" data-tab="requests">Requests</button>
+      <button type="button" class="ac-tab" role="tab" aria-selected="false" data-tab="documents">Documents</button>
+      <button type="button" class="ac-tab" role="tab" aria-selected="false" data-tab="clients" hidden id="tab-clients">Clients</button>
+    </div>
+
+    <section data-panel="requests" role="tabpanel">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 13px; flex-wrap: wrap; margin-bottom: 13px">
+        <h2 class="ac-h3" id="req-heading">Your requests</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <select class="ac-input" id="status-filter" aria-label="Filter by status" style="width: auto; min-height: 36px; padding: 4px 8px" hidden></select>
+          <a class="ac-btn small" href="/portal/intake/">New request</a>
+        </div>
+      </div>
+      <div id="requests" class="ac-stack" style="gap: 13px"></div>
+    </section>
+
+    <section data-panel="documents" role="tabpanel" hidden>
+      <div class="ac-grid">
+        <div class="ac-main">
+          <h2 class="ac-h3" style="margin-bottom: 13px">Documents</h2>
+          <div class="ac-row" style="gap: 8px; margin-bottom: 13px">
+            <select class="ac-input" id="doc-filter" aria-label="Filter by document type" style="width: auto; min-height: 36px; padding: 4px 8px">
+              <option value="">All types</option>
+              {DOC_CATEGORIES.map((c) => <option>{c}</option>)}
+            </select>
+          </div>
+          <div class="ac-card" style="padding: 13px 21px"><div class="ac-table-wrap"><table class="ac-table">
+            <thead><tr><th scope="col">File</th><th scope="col">Type</th><th scope="col" data-admin-col hidden>Client</th><th scope="col">Added</th><th scope="col"><span class="ac-small">Actions</span></th></tr></thead>
+            <tbody id="docs"></tbody>
+          </table></div></div>
+        </div>
+        <div class="ac-side">
+          <form class="ac-card ac-stack" id="upload" style="gap: 13px">
+            <h3 class="ac-h3">Upload a document</h3>
+            <div class="ac-field" id="up-client-field" hidden><label for="up-client">Client space</label><select class="ac-input" id="up-client"></select></div>
+            <div class="ac-field"><label for="up-cat">Document type</label><select class="ac-input" id="up-cat">{DOC_CATEGORIES.map((c) => <option>{c}</option>)}</select></div>
+            <div class="ac-field"><label for="up-req">Related request (optional)</label><select class="ac-input" id="up-req"><option value="">None</option></select></div>
+            <div class="ac-field"><label for="up-file">File</label><input class="ac-input" id="up-file" type="file" required multiple /></div>
+            <p class="ac-hint">Up to {MAX_FILE_MB} MB each. Files are private to your company and the AlfaCommit team.</p>
+            <button class="ac-btn" type="submit">Upload</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="clients" role="tabpanel" hidden>
+      <h2 class="ac-h3" style="margin-bottom: 13px">Clients</h2>
+      <div class="ac-card" style="padding: 13px 21px"><div class="ac-table-wrap"><table class="ac-table">
+        <thead><tr><th scope="col">Company</th><th scope="col">Contact</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Requests</th></tr></thead>
+        <tbody id="clients"></tbody>
+      </table></div></div>
+    </section>
+  </div>
+</PortalShell>
+
+<script>
+  import { portal, requireProfile, el, fileSize, shortDate, ENGAGEMENT_LABELS, STATUS_LABELS, MAX_FILE_MB, type ClientRequest, type ClientDocument, type RequestStatus, type Profile } from "../../lib/portal";
+  import { money, type Estimate } from "../../data/pricing";
+
+  const msg = document.getElementById("msg")!;
+  const show = (text: string, kind: "ok" | "err" | "info" = "ok") => { msg.textContent = text; msg.className = `ac-note ${kind}`; msg.hidden = false; };
+
+  // Tabs
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-tab]"));
+  const select = (name: string) => {
+    tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
+    document.querySelectorAll<HTMLElement>("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== name));
+    history.replaceState(null, "", `#${name}`);
+  };
+  tabs.forEach((t) => t.addEventListener("click", () => select(t.dataset.tab!)));
+
+  const labelRow = (k: string, v: string) => el("div", {}, el("span", { class: "ac-label" }, `${k}: `), v);
+  const DETAIL_LABELS: Record<string, string> = {
+    problem: "Problem", outcome: "Success looks like", domain: "Industry", users: "Users", systems: "Systems and data",
+    compliance: "Compliance", features: "Must-haves", nice: "Nice to have", start: "Preferred start", deadline: "Deadline",
+    budget: "Budget", decision: "Approver", contact_pref: "Contact by",
+  };
+
+  function estimateBlock(est: Estimate) {
+    const box = el("div", { class: "ac-note info ac-small" }, el("strong", {}, "Cost estimate"));
+    for (const l of est.lines) box.append(el("div", { class: "calc-total-row" }, el("span", {}, l.qty > 1 ? `${l.name} × ${l.qty}` : l.name), el("span", {}, money(l.total) + (l.billing === "monthly" ? "/mo" : ""))));
+    box.append(el("div", { class: "calc-total-row", style: "font-weight: 700" }, el("span", {}, "First year total"), el("span", {}, money(est.firstYear))));
+    return box;
+  }
+
+  async function main() {
+    const me: Profile = await requireProfile();
+    const api = await portal();
+    const admin = me.role === "admin";
+    let requests: ClientRequest[] = [];
+    let docs: ClientDocument[] = [];
+    let clients: Profile[] = [];
+
+    if (admin) {
+      document.getElementById("tab-clients")!.hidden = false;
+      document.getElementById("req-heading")!.textContent = "All client requests";
+      document.querySelectorAll<HTMLElement>("[data-admin-col]").forEach((c) => (c.hidden = false));
+      document.getElementById("up-client-field")!.hidden = false;
+      const f = document.getElementById("status-filter") as HTMLSelectElement;
+      f.hidden = false;
+      f.append(el("option", { value: "" }, "All statuses"), ...Object.entries(STATUS_LABELS).map(([v, l]) => el("option", { value: v }, l)));
+      f.addEventListener("change", renderRequests);
+    }
+
+    function renderRequests() {
+      const box = document.getElementById("requests")!;
+      box.replaceChildren();
+      const filter = (document.getElementById("status-filter") as HTMLSelectElement).value;
+      const rows = requests.filter((r) => !filter || r.status === filter);
+      if (!rows.length) {
+        box.append(el("div", { class: "ac-card" }, el("p", { style: "margin: 0" }, requests.length ? "No requests with this status." : "No requests yet. "), requests.length ? null : el("a", { href: "/portal/intake/" }, "Start your first request")));
+        return;
+      }
+      for (const r of rows) {
+        const status: HTMLElement = admin
+          ? (() => {
+              const s = document.createElement("select");
+              s.className = "ac-input";
+              s.setAttribute("style", "width: auto; min-height: 36px; padding: 4px 8px");
+              for (const [v, l] of Object.entries(STATUS_LABELS)) s.add(new Option(l, v, false, v === r.status));
+              s.setAttribute("aria-label", `Status of ${r.title}`);
+              s.addEventListener("change", async () => {
+                try { await api.updateRequestStatus(r.id, s.value as RequestStatus); r.status = s.value as RequestStatus; show(`Status of “${r.title}” set to ${STATUS_LABELS[r.status]}.`); }
+                catch (e) { show((e as Error).message, "err"); s.value = r.status; }
+              });
+              return s;
+            })()
+          : el("span", { class: `ac-pill ${r.status}` }, STATUS_LABELS[r.status]);
+
+        const details = el("details", {});
+        details.append(el("summary", { style: "cursor: pointer; font-weight: 700; color: var(--ac-btn)" }, "Details"));
+        const body = el("div", { class: "ac-stack ac-small", style: "gap: 8px; margin-top: 13px; white-space: pre-wrap" });
+        for (const [k, label] of Object.entries(DETAIL_LABELS)) {
+          const v = r.details?.[k];
+          const text = Array.isArray(v) ? v.join(", ") : String(v ?? "").trim();
+          if (text) body.append(labelRow(label, text));
+        }
+        if (r.estimate) body.append(estimateBlock(r.estimate as Estimate));
+        const related = docs.filter((d) => d.request_id === r.id);
+        if (related.length) body.append(labelRow("Files", related.map((d) => d.name).join(", ")));
+        details.append(body);
+
+        const est = r.estimate as Estimate | null;
+        box.append(el("article", { class: "ac-card", style: "padding: 21px" },
+          el("div", { style: "display: flex; justify-content: space-between; gap: 13px; flex-wrap: wrap; align-items: flex-start" },
+            el("div", {},
+              el("h3", { class: "ac-h3" }, r.title),
+              el("p", { class: "ac-small ac-muted", style: "margin: 4px 0 0" },
+                [ENGAGEMENT_LABELS[r.engagement_type], admin && r.client ? `${r.client.company || r.client.full_name} (${r.client.email})` : null, `Sent ${shortDate(r.created_at)}`, est ? `Estimate ${money(est.firstYear)} first year` : null].filter(Boolean).join(" · "))),
+            status),
+          details));
+      }
+    }
+
+    function renderDocs() {
+      const tbody = document.getElementById("docs")!;
+      tbody.replaceChildren();
+      const filter = (document.getElementById("doc-filter") as HTMLSelectElement).value;
+      const rows = docs.filter((d) => !filter || d.category === filter);
+      if (!rows.length) {
+        tbody.append(el("tr", {}, Object.assign(el("td", { class: "ac-muted" }, "No documents yet."), { colSpan: 5 })));
+        return;
+      }
+      for (const d of rows) {
+        const dl = el("button", { type: "button", class: "ac-btn ghost small" }, "Download");
+        dl.addEventListener("click", async () => {
+          try {
+            const url = await api.documentUrl(d);
+            const a = el("a", { href: url, download: d.name });
+            document.body.append(a); a.click(); a.remove();
+          } catch (e) { show((e as Error).message, "err"); }
+        });
+        const del = el("button", { type: "button", class: "ac-btn danger small" }, "Delete");
+        del.addEventListener("click", async () => {
+          if (!confirm(`Delete ${d.name}? This cannot be undone.`)) return;
+          try { await api.deleteDocument(d); docs = docs.filter((x) => x.id !== d.id); renderDocs(); show(`${d.name} deleted.`); }
+          catch (e) { show((e as Error).message, "err"); }
+        });
+        const clientCell = el("td", {}, d.client ? d.client.company || d.client.email : "–");
+        clientCell.hidden = !admin;
+        tbody.append(el("tr", {},
+          el("td", { style: "overflow-wrap: anywhere" }, el("strong", {}, d.name), el("div", { class: "ac-small ac-muted" }, fileSize(d.size))),
+          el("td", {}, d.category),
+          clientCell,
+          el("td", { style: "white-space: nowrap" }, shortDate(d.created_at)),
+          el("td", {}, el("div", { style: "display: flex; gap: 8px; flex-wrap: wrap" }, dl, (admin || d.client_id === me.id) ? del : null))));
+      }
+    }
+
+    function renderClients() {
+      const tbody = document.getElementById("clients")!;
+      tbody.replaceChildren();
+      const list = clients.filter((c) => c.role !== "admin");
+      if (!list.length) tbody.append(el("tr", {}, Object.assign(el("td", { class: "ac-muted" }, "No clients yet."), { colSpan: 5 })));
+      for (const c of list) {
+        tbody.append(el("tr", {}, el("td", {}, el("strong", {}, c.company || "–")), el("td", {}, c.full_name), el("td", {}, el("a", { href: `mailto:${c.email}` }, c.email)), el("td", {}, c.phone || "–"), el("td", {}, String(requests.filter((r) => r.client_id === c.id).length))));
+      }
+      const sel = document.getElementById("up-client") as HTMLSelectElement;
+      sel.replaceChildren(el("option", { value: "" }, "AlfaCommit (my own space)"), ...list.map((c) => el("option", { value: c.id }, `${c.company || c.full_name} (${c.email})`)));
+    }
+
+    function fillRequestSelect() {
+      const sel = document.getElementById("up-req") as HTMLSelectElement;
+      sel.replaceChildren(el("option", { value: "" }, "None"), ...requests.map((r) => el("option", { value: r.id }, admin && r.client ? `${r.title} · ${r.client.company || r.client.email}` : r.title)));
+    }
+
+    async function load() {
+      [requests, docs, clients] = await Promise.all([api.listRequests(), api.listDocuments(), admin ? api.listClients() : Promise.resolve([])]);
+      renderRequests();
+      renderDocs();
+      if (admin) renderClients();
+      fillRequestSelect();
+    }
+
+    document.getElementById("doc-filter")!.addEventListener("change", renderDocs);
+    const upload = document.getElementById("upload") as HTMLFormElement;
+    upload.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("up-file") as HTMLInputElement;
+      const button = upload.querySelector<HTMLButtonElement>("button[type=submit]")!;
+      const list = Array.from(input.files ?? []);
+      const tooBig = list.filter((f) => f.size > MAX_FILE_MB * 1024 * 1024);
+      if (tooBig.length) return show(`Too large (over ${MAX_FILE_MB} MB): ${tooBig.map((f) => f.name).join(", ")}`, "err");
+      button.disabled = true;
+      try {
+        const category = (document.getElementById("up-cat") as HTMLSelectElement).value;
+        const request_id = (document.getElementById("up-req") as HTMLSelectElement).value || null;
+        const reqClient = requests.find((r) => r.id === request_id)?.client_id;
+        const client_id = admin ? (document.getElementById("up-client") as HTMLSelectElement).value || reqClient || undefined : undefined;
+        for (const f of list) await api.uploadDocument(f, { category, request_id, client_id });
+        input.value = "";
+        await load();
+        show(`${list.length} file${list.length === 1 ? "" : "s"} uploaded.`);
+      } catch (err) { show((err as Error).message, "err"); }
+      finally { button.disabled = false; }
+    });
+
+    await load();
+    document.getElementById("loading")!.hidden = true;
+    document.getElementById("app")!.hidden = false;
+    const hash = location.hash.slice(1);
+    if (hash === "documents" || (hash === "clients" && admin)) select(hash);
+  }
+
+  main().catch((e) => {
+    if ((e as Error).message === "redirecting") return;
+    document.getElementById("loading")!.hidden = true;
+    show((e as Error).message, "err");
+  });
+</script>

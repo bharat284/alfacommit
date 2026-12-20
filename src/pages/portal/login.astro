@@ -1,0 +1,136 @@
+---
+import PortalShell from "../../components/PortalShell.astro";
+---
+<PortalShell title="Sign in" heading="Welcome to AlfaCommit." lead="Sign in to share requirements, track your requests and keep project documents in one place." showBar={false}>
+  <div class="ac-grid">
+    <div class="ac-card ac-main" style="max-width: 560px">
+      <div class="ac-tabs" role="tablist">
+        <button type="button" class="ac-tab" role="tab" id="tab-in" aria-selected="true" aria-controls="form-in">Sign in</button>
+        <button type="button" class="ac-tab" role="tab" id="tab-up" aria-selected="false" aria-controls="form-up">Create account</button>
+      </div>
+      <p id="msg" class="ac-note" role="status" hidden style="margin-bottom: 21px"></p>
+
+      <form id="form-in" class="ac-stack" role="tabpanel" aria-labelledby="tab-in">
+        <div class="ac-field"><label for="in-email">Work email</label><input class="ac-input" id="in-email" name="email" type="email" autocomplete="email" required /></div>
+        <div class="ac-field"><label for="in-pass">Password</label><input class="ac-input" id="in-pass" name="password" type="password" autocomplete="current-password" required /></div>
+        <button class="ac-btn block" type="submit">Sign in</button>
+        <button class="ac-btn ghost small" type="button" id="forgot" style="align-self: flex-start">Forgot password?</button>
+      </form>
+
+      <form id="form-reset" class="ac-stack" hidden>
+        <div class="ac-field"><label for="new-pass">New password</label><input class="ac-input" id="new-pass" name="password" type="password" autocomplete="new-password" minlength="8" required /></div>
+        <button class="ac-btn block" type="submit">Save new password</button>
+      </form>
+
+      <form id="form-up" class="ac-stack" role="tabpanel" aria-labelledby="tab-up" hidden>
+        <div class="ac-row">
+          <div class="ac-field"><label for="up-name">Full name</label><input class="ac-input" id="up-name" name="full_name" autocomplete="name" required /></div>
+          <div class="ac-field"><label for="up-company">Company</label><input class="ac-input" id="up-company" name="company" autocomplete="organization" required /></div>
+        </div>
+        <div class="ac-row">
+          <div class="ac-field"><label for="up-email">Work email</label><input class="ac-input" id="up-email" name="email" type="email" autocomplete="email" required /></div>
+          <div class="ac-field"><label for="up-phone">Phone (optional)</label><input class="ac-input" id="up-phone" name="phone" type="tel" autocomplete="tel" /></div>
+        </div>
+        <div class="ac-field"><label for="up-pass">Password</label><input class="ac-input" id="up-pass" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="up-pass-hint" /><p class="ac-hint" id="up-pass-hint">At least 8 characters.</p></div>
+        <label class="ac-check"><input type="checkbox" name="consent" required /> I agree that AlfaCommit stores my details and files to respond to my request.</label>
+        <button class="ac-btn block" type="submit">Create account</button>
+      </form>
+    </div>
+    <div class="ac-side">
+      <div class="ac-card">
+        <h2 class="ac-h3" style="margin-bottom: 13px">What you can do here</h2>
+        <ul style="margin: 0; padding-left: 21px; display: flex; flex-direction: column; gap: 8px">
+          <li>Send a requirements intake for consulting, a standard solution, a new build or run support.</li>
+          <li>Attach your cost calculator estimate.</li>
+          <li>Upload and download project documents: charter, BRD, design, SOW and more.</li>
+          <li>See the status of each request.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</PortalShell>
+
+<script>
+  import { portal, safeNext, isDemo } from "../../lib/portal";
+
+  const params = new URLSearchParams(location.search);
+  const next = safeNext(params.get("next"));
+  const msg = document.getElementById("msg")!;
+  const show = (text: string, kind: "ok" | "err" | "info") => {
+    msg.textContent = text;
+    msg.className = `ac-note ${kind}`;
+    msg.hidden = false;
+  };
+  const tabs = { in: document.getElementById("tab-in")!, up: document.getElementById("tab-up")! };
+  const forms = { in: document.getElementById("form-in") as HTMLFormElement, up: document.getElementById("form-up") as HTMLFormElement };
+  const select = (which: "in" | "up") => {
+    for (const k of ["in", "up"] as const) {
+      tabs[k].setAttribute("aria-selected", String(k === which));
+      forms[k].hidden = k !== which;
+    }
+    msg.hidden = true;
+  };
+  tabs.in.addEventListener("click", () => select("in"));
+  tabs.up.addEventListener("click", () => select("up"));
+  if (params.get("signup") === "1" || params.has("next")) select(params.get("signup") === "1" ? "up" : "in");
+  if (params.has("next")) show("Sign in or create an account to continue.", "info");
+  if (isDemo) show("Demo tip: an email that starts with admin@ opens the AlfaCommit team view.", "info");
+
+  const busy = async (form: HTMLFormElement, fn: () => Promise<void>) => {
+    const btn = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    btn.disabled = true;
+    try { await fn(); } catch (e) { show((e as Error).message, "err"); } finally { btn.disabled = false; }
+  };
+
+  const api = await portal();
+  const signedIn = await api.currentProfile().catch(() => null);
+  const resetForm = document.getElementById("form-reset") as HTMLFormElement;
+  if (signedIn && params.get("reset") === "1") {
+    // Arrived from a password reset email: let them choose a new password.
+    forms.in.hidden = forms.up.hidden = true;
+    document.querySelector<HTMLElement>(".ac-tabs")!.hidden = true;
+    resetForm.hidden = false;
+    show("Choose a new password.", "info");
+  } else if (signedIn) location.replace(next);
+  resetForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    busy(resetForm, async () => {
+      await api.updatePassword(String(new FormData(resetForm).get("password")));
+      location.href = "/portal/";
+    });
+  });
+
+  forms.in.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = new FormData(forms.in);
+    busy(forms.in, async () => {
+      await api.signIn(String(f.get("email")), String(f.get("password")));
+      location.href = next;
+    });
+  });
+  forms.up.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = new FormData(forms.up);
+    busy(forms.up, async () => {
+      const mustConfirm = await api.signUp({
+        email: String(f.get("email")),
+        password: String(f.get("password")),
+        full_name: String(f.get("full_name")),
+        company: String(f.get("company")),
+        phone: String(f.get("phone") || ""),
+      });
+      if (mustConfirm) {
+        select("in");
+        show("Check your inbox and click the link to confirm your email, then sign in.", "ok");
+      } else location.href = next;
+    });
+  });
+  document.getElementById("forgot")!.addEventListener("click", async () => {
+    const email = (document.getElementById("in-email") as HTMLInputElement).value;
+    if (!email) return show("Type your email above first.", "info");
+    try {
+      await api.resetPassword(email);
+      show("If an account exists, a reset link is on its way.", "ok");
+    } catch (e) { show((e as Error).message, "err"); }
+  });
+</script>

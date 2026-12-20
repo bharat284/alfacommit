@@ -1,0 +1,97 @@
+/* Shared styles for the pricing calculator and the client portal.
+   Same golden-ratio spacing (8, 13, 21, 34, 55, 89) and brand tokens as the home page. */
+
+.ac-wrap { max-width: var(--ac-max); margin: 0 auto; padding: 0 34px; box-sizing: border-box; }
+.ac-section { padding: 55px 0 89px; position: relative; }
+.ac-h2 { font-family: "Manrope Variable", Manrope, sans-serif; font-weight: 800; letter-spacing: -.02em; font-size: 26px; line-height: 1.2; margin: 0 0 13px; }
+.ac-h3 { font-family: "Manrope Variable", Manrope, sans-serif; font-weight: 800; font-size: 20px; line-height: 1.3; margin: 0; }
+.ac-eyebrow { margin: 0 0 8px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--ac-btn); }
+.ac-muted { color: var(--ac-muted); }
+.ac-small { font-size: 13px; }
+
+.ac-card { background: #fff; border: 1px solid var(--ac-lavender); border-radius: 13px; padding: 34px; box-sizing: border-box; min-width: 0; }
+.ac-card + .ac-card { margin-top: 21px; }
+.ac-grid { display: flex; flex-wrap: wrap; gap: 34px; align-items: flex-start; }
+.ac-main { flex: 1.618 1 520px; min-width: 0; }
+.ac-side { flex: 1 1 320px; min-width: 0; }
+.ac-sticky { position: sticky; top: 21px; }
+
+.ac-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 21px; border-radius: 8px; border: 1px solid var(--ac-btn); background: var(--ac-btn); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; box-sizing: border-box; }
+.ac-btn:disabled { opacity: .55; cursor: progress; }
+.ac-btn.ghost { background: #fff; color: var(--ac-btn); }
+.ac-btn.small { min-height: 36px; padding: 0 13px; font-size: 14px; }
+.ac-btn.danger { background: #fff; color: #B3261E; border-color: #E3B8B5; }
+.ac-btn.block { width: 100%; }
+
+.ac-field { display: flex; flex-direction: column; gap: 8px; flex: 1 1 240px; min-width: 0; }
+.ac-field label, .ac-label { font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+.ac-input { font: inherit; font-size: 16px; padding: 12px 13px; border: 1px solid #8C95B8; border-radius: 8px; background: #fff; color: var(--ac-navy); min-height: 44px; box-sizing: border-box; width: 100%; }
+textarea.ac-input { min-height: 120px; resize: vertical; line-height: 1.5; }
+.ac-row { display: flex; flex-wrap: wrap; gap: 21px; }
+.ac-stack { display: flex; flex-direction: column; gap: 21px; }
+.ac-hint { font-size: 13px; color: var(--ac-muted); margin: 0; }
+.ac-check { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; cursor: pointer; }
+.ac-check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--ac-btn); }
+
+.ac-note { border-radius: 8px; padding: 13px 21px; font-size: 15px; margin: 0; }
+.ac-note.info { background: #EEF2FD; border: 1px solid #C9D5F7; }
+.ac-note.warn { background: #FFF7E6; border: 1px solid #F0D9A8; }
+.ac-note.ok { background: #EAF7F0; border: 1px solid #B8E0C9; }
+.ac-note.err { background: #FDEEEE; border: 1px solid #F0C4C1; color: #8C1D18; }
+
+.ac-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ac-table th { text-align: left; font-size: 13px; letter-spacing: .04em; color: var(--ac-muted); font-weight: 700; padding: 8px; border-bottom: 1px solid var(--ac-line); }
+.ac-table td { padding: 13px 8px; border-bottom: 1px solid var(--ac-line); vertical-align: top; }
+.ac-table-wrap { overflow-x: auto; }
+
+.ac-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #EEF2FD; color: var(--ac-btn); white-space: nowrap; }
+.ac-pill.new { background: #EEF2FD; color: #3D63D1; }
+.ac-pill.reviewing { background: #FFF7E6; color: #8A5A00; }
+.ac-pill.proposal { background: #F3ECFC; color: #6A44B0; }
+.ac-pill.active { background: #EAF7F0; color: #1E6B44; }
+.ac-pill.closed { background: #EEF0F5; color: #4A5375; }
+
+.ac-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--ac-line); margin-bottom: 21px; flex-wrap: wrap; }
+.ac-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 13px; font: inherit; font-weight: 700; color: var(--ac-muted); cursor: pointer; min-height: 44px; }
+.ac-tab[aria-selected="true"] { color: var(--ac-navy); border-bottom-color: var(--ac-btn); }
+
+/* Calculator rows */
+.calc-group { border-left: 4px solid var(--group-color, var(--ac-blue)); }
+.calc-item { display: flex; flex-wrap: wrap; align-items: center; gap: 13px 21px; padding: 13px 0; border-top: 1px solid var(--ac-line); }
+.calc-item:first-of-type { border-top: 0; }
+.calc-item-text { flex: 1 1 260px; min-width: 0; }
+.calc-item-name { font-weight: 700; }
+.calc-item-price { font-size: 14px; color: var(--ac-muted); }
+.calc-control { display: flex; align-items: center; gap: 8px; }
+.calc-qty { width: 76px; text-align: center; }
+.calc-step { width: 36px; height: 36px; border-radius: 8px; border: 1px solid #8C95B8; background: #fff; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ac-navy); }
+.calc-total-row { display: flex; justify-content: space-between; gap: 13px; padding: 8px 0; font-size: 15px; }
+.calc-total-row.big { font-size: 20px; font-weight: 800; font-family: "Manrope Variable", Manrope, sans-serif; border-top: 1px solid var(--ac-line); padding-top: 13px; margin-top: 8px; }
+
+/* Engagement paths */
+.ac-paths { display: flex; flex-wrap: wrap; gap: 21px; }
+.ac-path { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 13px; border-top: 4px solid var(--path-color); }
+.ac-path p { margin: 0; }
+.ac-path .ac-btn { margin-top: auto; align-self: flex-start; }
+
+/* Intake steps */
+.ac-steps { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 21px; counter-reset: step; }
+.ac-steps li { font-size: 13px; font-weight: 700; padding: 6px 13px; border-radius: 999px; background: #EEF0F5; color: var(--ac-muted); }
+.ac-steps li[aria-current="step"] { background: var(--ac-btn); color: #fff; }
+.ac-steps li.done { background: #EEF2FD; color: var(--ac-btn); }
+
+.ac-drop { border: 2px dashed #A9B3D6; border-radius: 13px; padding: 21px; text-align: center; background: var(--ac-mist); }
+.ac-drop.over { border-color: var(--ac-btn); background: #E6ECFC; }
+
+[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+  .ac-wrap { padding: 0 21px; }
+  .ac-card { padding: 21px; }
+}
+.ac-dl dd { margin: 0; }
+.ac-paths > .ac-card { margin-top: 0; }
+.ac-paths.four > .ac-path { flex-basis: 220px; }
+.ac-stack > .ac-field { flex: 0 0 auto; }
+.calc-control { max-width: 100%; }
+.calc-control select { max-width: 100%; }

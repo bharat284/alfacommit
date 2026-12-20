@@ -49,6 +49,29 @@ public/
 - **Contact form**: set `PUBLIC_FORM_ENDPOINT` (see `.env.example`) to a form service URL (Formspree, Netlify Forms, or a serverless function). Without it the form opens the visitor's mail app.
 - **Add a tool logo**: add the Iconify name to `scripts/build-tool-icons.mjs`, run `npm run icons`, and reference `/tools/<name>.svg` in `src/components/Tools.astro`.
 
+## Cost calculator and client portal
+
+- **`/pricing/`** Cost calculator. Visitors pick Build, Operations and Consulting services and see one-time, monthly and first-year totals (USD or INR, optional GST and 12 month commitment discount). **All prices are guesses**: edit `src/data/pricing.ts`, the only place prices live.
+- **`/portal/login/`** Sign in or create a client account (email and password, password reset by email).
+- **`/portal/intake/`** Four-step requirements intake: engagement type (consulting, standard solution, build from scratch, operations), project, scope and timing, files. Attaches the visitor's calculator estimate. Links like `/portal/intake/?type=build` preselect the path.
+- **`/portal/`** Dashboard. Clients see their requests, status and documents. The AlfaCommit team (admins) see every client, change request status, filter, and upload files (for example a SOW) into a client's space.
+
+Portal pages are `noindex` and left out of the sitemap.
+
+### Backend
+
+Without settings the portal runs in **demo mode**: accounts, requests and files stay in the visitor's own browser, nothing is sent anywhere. In demo mode an email starting with `admin@` gets the team view.
+
+For real clients it uses [Supabase](https://supabase.com) (free plan covers the start: auth, Postgres and file storage) straight from the static site, so GitHub Pages hosting still works:
+
+1. Create a Supabase project. In **Authentication → URL configuration** set the site URL (`https://alfacommit.com`) and add `/portal/` and `/portal/login/?reset=1` as redirect URLs.
+2. Run `supabase/migrations/0001_client_portal.sql` in the SQL editor. It creates `profiles`, `requests`, `documents`, a private `client-docs` bucket (25 MB per file) and row level security: a client reads only their own rows and files, admins read all.
+3. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` (Project settings → API) in `.env` locally and as repository variables for CI/deploy. The anon key is public by design; security comes from the row level security rules.
+4. Sign up once through `/portal/login/`, then make yourself an admin in the SQL editor:
+   `update public.profiles set role = 'admin' where email = 'you@alfacommit.com';`
+
+Code: `src/lib/portal.ts` (one API, Supabase and demo backends), `src/pages/portal/*`, `src/styles/portal.css`.
+
 ## Design notes
 
 Golden-ratio system from the approved mockup: 61.8/38.2 splits, type scale 13/16/20/26/42/68, Fibonacci spacing (8, 13, 21, 34, 55, 89), body line height 1.618. Fonts: Manrope (headings) and Inter (body), self-hosted. Palette: `#5680E9 #84CEEB #5AB9EA #C1C8E4 #8860D0`. The arch-and-flower pattern drifts slowly; motion stops for visitors who prefer reduced motion.

@@ -1,0 +1,58 @@
+---
+// Wraps client portal pages: compact hero, signed-in bar and demo-mode notice.
+import Base from "../layouts/Base.astro";
+import "../styles/portal.css";
+import { site } from "../site.config";
+
+interface Props { title: string; heading: string; lead?: string; showBar?: boolean }
+const { title, heading, lead, showBar = true } = Astro.props;
+const demo = !(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
+---
+<Base title={`${title} | ${site.name} client portal`} noindex>
+  <section style="position: relative; overflow: hidden; background: linear-gradient(120deg, #0E1326 0%, #16246A 60%, #2A2470 100%); color: #fff">
+    <svg width="100%" height="100%" aria-hidden="true" style="position: absolute; inset: 0; opacity: .35"><rect class="pdrift" x="-120" y="-150" width="200%" height="200%" fill="url(#archesT)"/></svg>
+    <div class="ac-wrap" style="position: relative; padding-top: 55px; padding-bottom: 55px">
+      <p style="margin: 0 0 8px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #84CEEB">Client portal</p>
+      <h1 style="font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; letter-spacing: -.02em; font-size: clamp(30px, 3.6vw, 42px); line-height: 1.15; margin: 0">{heading}</h1>
+      {lead && <p style="font-size: 18px; line-height: 1.6; color: #C9D0EA; margin: 13px 0 0; max-width: 680px">{lead}</p>}
+    </div>
+  </section>
+  <section class="ac-section" style="padding-top: 34px">
+    <div class="ac-wrap">
+      {demo && (
+        <p class="ac-note info" style="margin-bottom: 21px"><strong>Demo mode.</strong> Accounts, requests and files are saved only in this browser. Connect the backend (see the README) to use the portal with real clients.</p>
+      )}
+      {showBar && (
+        <div id="portal-bar" hidden style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 13px; margin-bottom: 21px">
+          <nav aria-label="Portal" style="display: flex; gap: 8px; flex-wrap: wrap">
+            <a class="ac-btn ghost small" href="/portal/">Dashboard</a>
+            <a class="ac-btn ghost small" href="/portal/intake/">New request</a>
+            <a class="ac-btn ghost small" href="/pricing/">Cost calculator</a>
+          </nav>
+          <div style="display: flex; align-items: center; gap: 13px; font-size: 15px">
+            <span id="portal-who"></span>
+            <button type="button" class="ac-btn ghost small" id="portal-signout">Sign out</button>
+          </div>
+        </div>
+      )}
+      <slot />
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { portal } from "../lib/portal";
+  const bar = document.getElementById("portal-bar");
+  if (bar) {
+    portal().then(async (api) => {
+      const me = await api.currentProfile().catch(() => null);
+      if (!me) return;
+      document.getElementById("portal-who")!.textContent = `${me.full_name || me.email}${me.role === "admin" ? " · AlfaCommit team" : me.company ? ` · ${me.company}` : ""}`;
+      bar.hidden = false;
+      document.getElementById("portal-signout")!.addEventListener("click", async () => {
+        await api.signOut();
+        location.href = "/portal/login/";
+      });
+    });
+  }
+</script>

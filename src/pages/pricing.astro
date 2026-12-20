@@ -1,0 +1,220 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import "../styles/portal.css";
+import { catalog, fees, money } from "../data/pricing";
+import { site } from "../site.config";
+---
+<Base title={`Cost calculator | ${site.name}`} description="Estimate the cost of AlfaCommit Build, Operations and Consulting services. Pick services, set quantities and see one-time, monthly and first-year totals.">
+  <PageHero eyebrow="Cost calculator" title="See what your project could cost." lead="Pick the services you need and adjust quantities. The total updates as you go. Send it to us and we turn it into a proposal." />
+
+  <section class="ac-section">
+    <div class="ac-wrap">
+      <p class="ac-note warn" style="margin-bottom: 34px"><strong>Draft prices.</strong> These figures are working estimates, not a quote. Your proposal will confirm scope and price.</p>
+      <div class="ac-grid">
+        <div class="ac-main" id="calc">
+          {catalog.map((group) => (
+            <div class="ac-card calc-group" style={`--group-color: ${group.color}`}>
+              <p class="ac-eyebrow" style={`color: ${group.color}`}>{group.name}</p>
+              <p class="ac-muted" style="margin: 0 0 13px">{group.blurb}</p>
+              {group.items.map((item) => (
+                <div class="calc-item" data-item={item.id}>
+                  <div class="calc-item-text">
+                    <div class="calc-item-name" id={`n-${item.id}`}>{item.name}</div>
+                    <div class="ac-small ac-muted">{item.detail}</div>
+                    {!item.tiers && <div class="calc-item-price">{money(item.price)} {item.unit}</div>}
+                  </div>
+                  {item.tiers ? (
+                    <div class="calc-control">
+                      <select class="ac-input" data-tier={item.id} aria-labelledby={`n-${item.id}`} style="width: auto">
+                        <option value="">None</option>
+                        {item.tiers.map((t) => <option value={t.id}>{t.name}: {t.detail}, {money(t.price)}/month</option>)}
+                      </select>
+                    </div>
+                  ) : item.max === 1 ? (
+                    <label class="ac-check"><input type="checkbox" data-toggle={item.id} aria-labelledby={`n-${item.id}`} /> Add</label>
+                  ) : (
+                    <div class="calc-control">
+                      <button type="button" class="calc-step" data-step={item.id} data-dir="-1" aria-label={`Fewer: ${item.name}`}>−</button>
+                      <input class="ac-input calc-qty" type="number" inputmode="numeric" min="0" max={item.max} value="0" data-qty={item.id} aria-labelledby={`n-${item.id}`} />
+                      <button type="button" class="calc-step" data-step={item.id} data-dir="1" aria-label={`More: ${item.name}`}>+</button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <aside class="ac-side ac-sticky" aria-label="Your estimate">
+          <div class="ac-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 13px; margin-bottom: 13px">
+              <h2 class="ac-h3">Your estimate</h2>
+              <select class="ac-input" id="currency" aria-label="Currency" style="width: auto; min-height: 36px; padding: 4px 8px">
+                <option value="USD">USD</option>
+                <option value="INR">INR</option>
+              </select>
+            </div>
+            <div id="lines" class="ac-small"><p class="ac-muted" style="margin: 0">Add a service to start.</p></div>
+            <div style="margin-top: 13px">
+              <div class="calc-total-row"><span>One-time services</span><span id="t-onetime">–</span></div>
+              <div class="calc-total-row"><span>Project management ({Math.round(fees.projectManagementRate * 100)}% of Build)</span><span id="t-pm">–</span></div>
+              <div class="calc-total-row"><span>Monthly services</span><span id="t-monthly">–</span></div>
+              <div class="calc-total-row" id="row-discount" hidden><span>12 month commitment saving</span><span id="t-discount">–</span></div>
+              <div class="calc-total-row" id="row-gst" hidden><span>GST ({Math.round(fees.gstRate * 100)}%)</span><span id="t-gst">–</span></div>
+              <div class="calc-total-row big"><span>First year total</span><span id="t-year">–</span></div>
+            </div>
+            <div class="ac-stack" style="gap: 8px; margin-top: 21px">
+              <label class="ac-check"><input type="checkbox" id="opt-commit" /> Commit to 12 months of Operations (save {Math.round(fees.annualCommitDiscount * 100)}% on monthly services)</label>
+              <label class="ac-check"><input type="checkbox" id="opt-gst" /> We are billed in India (add GST)</label>
+            </div>
+            <div class="ac-stack" style="gap: 8px; margin-top: 21px">
+              <a class="ac-btn block" id="send" href="/portal/intake/?from=estimate">Send this estimate to AlfaCommit</a>
+              <button type="button" class="ac-btn ghost block" id="reset">Clear</button>
+            </div>
+            <p class="ac-hint" style="margin-top: 13px">INR uses ₹{fees.inrRate} per US dollar. Taxes other than GST are not included.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="ac-section" style="padding-top: 0">
+    <div class="ac-wrap">
+      <h2 class="ac-h2">Not sure what you need?</h2>
+      <p class="ac-muted" style="margin: 0 0 21px">Pick the path that fits and we will take it from there.</p>
+      <div class="ac-paths">
+        <div class="ac-card ac-path" style="--path-color: #8860D0">
+          <p class="ac-eyebrow" style="color: #8860D0">Consulting and standard solutions</p>
+          <h3 class="ac-h3">Talk to an expert</h3>
+          <p class="ac-muted">Assessments, roadmaps and proven solutions for common problems. Connect with us directly.</p>
+          <a class="ac-btn ghost" href="/portal/intake/?type=consulting">Book a consultation</a>
+        </div>
+        <div class="ac-card ac-path" style="--path-color: #5680E9">
+          <p class="ac-eyebrow">Build from scratch</p>
+          <h3 class="ac-h3">Start a new build</h3>
+          <p class="ac-muted">A new application or data product. Share your requirements and we prepare a charter, BRD and plan.</p>
+          <a class="ac-btn ghost" href="/portal/intake/?type=build">Start a build request</a>
+        </div>
+        <div class="ac-card ac-path" style="--path-color: #5AB9EA">
+          <p class="ac-eyebrow" style="color: #2A8FC2">Operations</p>
+          <h3 class="ac-h3">Hand over a running system</h3>
+          <p class="ac-muted">We take over monitoring, incidents and improvements for applications already in use.</p>
+          <a class="ac-btn ghost" href="/portal/intake/?type=operations">Request run support</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { calculate, money, type Selection } from "../data/pricing";
+
+  const KEY = "ac_estimate";
+  const sel: Selection = {};
+  let currency: "USD" | "INR" = "USD";
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const commit = $<HTMLInputElement>("opt-commit");
+  const gst = $<HTMLInputElement>("opt-gst");
+
+  function render() {
+    const est = calculate(sel, { annualCommit: commit.checked, gst: gst.checked });
+    const m = (v: number) => money(v, currency);
+    const lines = $("lines");
+    lines.replaceChildren();
+    if (!est.lines.length) {
+      const p = document.createElement("p");
+      p.className = "ac-muted";
+      p.style.margin = "0";
+      p.textContent = "Add a service to start.";
+      lines.append(p);
+    }
+    for (const l of est.lines) {
+      const row = document.createElement("div");
+      row.className = "calc-total-row";
+      const a = document.createElement("span");
+      a.textContent = l.qty > 1 ? `${l.name} × ${l.qty}` : l.name;
+      const b = document.createElement("span");
+      b.textContent = m(l.total) + (l.billing === "monthly" ? "/mo" : "");
+      row.append(a, b);
+      lines.append(row);
+    }
+    $("t-onetime").textContent = m(est.oneTime);
+    $("t-pm").textContent = m(est.pmFee);
+    $("t-monthly").textContent = `${m(est.monthly)}/mo`;
+    $("row-discount").hidden = !est.commitDiscount;
+    $("t-discount").textContent = `−${m(est.commitDiscount)}/mo`;
+    $("row-gst").hidden = !est.gst;
+    $("t-gst").textContent = m(est.gst);
+    $("t-year").textContent = m(est.firstYear);
+    localStorage.setItem(KEY, JSON.stringify({ selection: sel, currency, estimate: est, savedAt: new Date().toISOString() }));
+  }
+
+  function setQty(id: string, qty: number) {
+    const input = document.querySelector<HTMLInputElement>(`[data-qty="${id}"]`);
+    const max = Number(input?.max || 1);
+    const q = Math.max(0, Math.min(max, Math.round(qty) || 0));
+    if (input) input.value = String(q);
+    if (q) sel[id] = { qty: q }; else delete sel[id];
+  }
+
+  // Restore the last estimate from this browser.
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved?.selection) {
+      currency = saved.currency === "INR" ? "INR" : "USD";
+      $<HTMLSelectElement>("currency").value = currency;
+      commit.checked = !!saved.estimate?.options?.annualCommit;
+      gst.checked = !!saved.estimate?.options?.gst;
+      for (const [id, v] of Object.entries(saved.selection as Selection)) {
+        const tierSel = document.querySelector<HTMLSelectElement>(`[data-tier="${id}"]`);
+        const toggle = document.querySelector<HTMLInputElement>(`[data-toggle="${id}"]`);
+        if (tierSel) { tierSel.value = v.tier ?? ""; if (v.tier) sel[id] = { qty: 1, tier: v.tier }; }
+        else if (toggle) { toggle.checked = true; sel[id] = { qty: 1 }; }
+        else setQty(id, v.qty);
+      }
+    }
+  } catch { /* ignore a broken saved estimate */ }
+
+  const calc = $("calc");
+  calc.addEventListener("input", (e) => {
+    const t = e.target as HTMLElement;
+    if (t.dataset.qty) setQty(t.dataset.qty, Number((t as HTMLInputElement).value));
+    render();
+  });
+  calc.addEventListener("change", (e) => {
+    const t = e.target as HTMLInputElement & HTMLSelectElement;
+    if (t.dataset.toggle) { if (t.checked) sel[t.dataset.toggle] = { qty: 1 }; else delete sel[t.dataset.toggle]; }
+    if (t.dataset.tier) { if (t.value) sel[t.dataset.tier] = { qty: 1, tier: t.value }; else delete sel[t.dataset.tier]; }
+    render();
+  });
+  calc.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-step]");
+    if (!b) return;
+    const id = b.dataset.step!;
+    setQty(id, (sel[id]?.qty ?? 0) + Number(b.dataset.dir));
+    render();
+  });
+  commit.addEventListener("change", render);
+  gst.addEventListener("change", render);
+  $<HTMLSelectElement>("currency").addEventListener("change", (e) => { currency = (e.target as HTMLSelectElement).value as "USD" | "INR"; render(); });
+  $("reset").addEventListener("click", () => {
+    for (const k of Object.keys(sel)) delete sel[k];
+    calc.querySelectorAll<HTMLInputElement>("[data-qty]").forEach((i) => (i.value = "0"));
+    calc.querySelectorAll<HTMLInputElement>("[data-toggle]").forEach((i) => (i.checked = false));
+    calc.querySelectorAll<HTMLSelectElement>("[data-tier]").forEach((i) => (i.value = ""));
+    render();
+  });
+  $("send").addEventListener("click", (e) => {
+    if (!Object.keys(sel).length) { e.preventDefault(); alertNoItems(); }
+  });
+  function alertNoItems() {
+    const lines = $("lines");
+    lines.replaceChildren();
+    const p = document.createElement("p");
+    p.className = "ac-note warn";
+    p.textContent = "Add at least one service first.";
+    lines.append(p);
+  }
+  render();
+</script>
