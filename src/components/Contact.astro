@@ -1,0 +1,25 @@
+---
+import { site } from "../site.config";
+const formAction = site.formEndpoint || `mailto:${site.email}`;
+---
+<section id="contact" style="padding: 89px 0; position: relative"><div style=" position: relative;max-width: 1232px; margin: 0 auto; padding: 0 34px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 55px">
+<div style="flex: 1 1 300px; min-width: 0">
+<p style="margin: 0 0 13px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: #3D63D1">Contact</p>
+<h2 style="font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; letter-spacing: -.02em; font-size: clamp(30px, 3.6vw, 42px); line-height: 1.15; margin: 0">Let’s make your data work harder.</h2>
+<p style="font-size: 20px; line-height: 1.618; color: #3A4466; margin: 21px 0 34px">Tell us what you want to build, improve or keep running. We reply within {site.responseTime} with a short plan.</p>
+<div style="display: flex; flex-direction: column; gap: 13px; font-size: 16px">
+<p style="margin: 0"><strong>Email</strong><br>{site.email}</p>
+<p style="margin: 0"><strong>Phone</strong><br>{site.phone}</p>
+<p style="margin: 0"><strong>Office</strong><br>{site.city}</p></div>
+</div>
+<form action={formAction} method="POST" style="flex: 1.618 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #C1C8E4; border-radius: 13px; overflow: hidden">
+
+<div style="padding: 34px; display: flex; flex-direction: column; gap: 21px">
+<div style="display: flex; flex-wrap: wrap; gap: 21px"><div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 240px; min-width: 0"><label for="c-name" style="font-size: 13px; font-weight: 700; letter-spacing: .04em">Name</label><input id="c-name" name="name" type="text" placeholder="" style="font: inherit; font-size: 16px; padding: 13px; border: 1px solid #8C95B8; border-radius: 8px; background: #FFFFFF; color: #1B2340; min-height: 44px; box-sizing: border-box"></div><div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 240px; min-width: 0"><label for="c-email" style="font-size: 13px; font-weight: 700; letter-spacing: .04em">Work email</label><input id="c-email" name="email" type="email" placeholder="" style="font: inherit; font-size: 16px; padding: 13px; border: 1px solid #8C95B8; border-radius: 8px; background: #FFFFFF; color: #1B2340; min-height: 44px; box-sizing: border-box"></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 21px"><div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 240px; min-width: 0"><label for="c-co" style="font-size: 13px; font-weight: 700; letter-spacing: .04em">Company</label><input id="c-co" name="company" type="text" placeholder="" style="font: inherit; font-size: 16px; padding: 13px; border: 1px solid #8C95B8; border-radius: 8px; background: #FFFFFF; color: #1B2340; min-height: 44px; box-sizing: border-box"></div>
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 240px; min-width: 0"><label for="c-need" style="font-size: 13px; font-weight: 700; letter-spacing: .04em">I am interested in</label>
+<select id="c-need" name="interest" style="font: inherit; font-size: 16px; padding: 13px; border: 1px solid #8C95B8; border-radius: 8px; background: #FFFFFF; color: #1B2340; min-height: 48px"><option>Build</option><option>Operations</option><option>Consulting</option><option>Not sure yet</option></select></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="c-msg" style="font-size: 13px; font-weight: 700; letter-spacing: .04em">What should we know?</label>
+<textarea id="c-msg" name="message" rows="5" style="font: inherit; font-size: 16px; padding: 13px; border: 1px solid #8C95B8; border-radius: 8px; resize: vertical; color: #1B2340"></textarea></div>
+<button type="submit" style="align-self: flex-start; font: inherit; font-weight: 700; font-size: 16px; background: #3D63D1; color: #FFFFFF; border: 0; border-radius: 8px; padding: 16px 34px; cursor: pointer; min-height: 44px">Send message</button>
+</div></form></div></section>

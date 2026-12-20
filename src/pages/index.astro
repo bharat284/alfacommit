@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Pillars from "../components/Pillars.astro";
+import Approach from "../components/Approach.astro";
+import Services from "../components/Services.astro";
+import Consulting from "../components/Consulting.astro";
+import Tools from "../components/Tools.astro";
+import Domains from "../components/Domains.astro";
+import WhyUs from "../components/WhyUs.astro";
+import Insights from "../components/Insights.astro";
+import Contact from "../components/Contact.astro";
+import { site } from "../site.config";
+
+const orgLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: site.name,
+  url: site.url,
+  logo: new URL("/brand/alfacommit-mark.svg", site.url).href,
+  description: site.description,
+};
+---
+<Base>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(orgLd)} />
+  <Hero />
+  <Pillars />
+  <Approach />
+  <Services />
+  <Consulting />
+  <Tools />
+  <Domains />
+  <WhyUs />
+  <Insights />
+  <Contact />
+</Base>

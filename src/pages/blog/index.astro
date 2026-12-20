@@ -1,0 +1,17 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import PostCard from "../../components/PostCard.astro";
+import { getPosts } from "../../lib/posts";
+import { site } from "../../site.config";
+
+const posts = await getPosts();
+---
+<Base title={`Insights | ${site.name}`} description="Practical articles on AI readiness, FAIR data, LLM evaluation and running data platforms in pharma, clinical, finance, trading and education.">
+  <PageHero eyebrow="Insights" title="Practical thinking on data and AI." lead="Short, honest articles on AI readiness, data foundations and running data platforms in regulated industries." />
+  <section style="padding: 89px 0; position: relative">
+    <div style="max-width: 1232px; margin: 0 auto; padding: 0 34px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 21px">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+</Base>

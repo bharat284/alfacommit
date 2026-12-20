@@ -1,0 +1,30 @@
+{
+  "name": "alfacommit-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AlfaCommit company website: Astro static site with the Insights blog.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "icons": "node scripts/build-tool-icons.mjs",
+    "astro": "astro"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@iconify-json/logos": "^1.2.21",
+    "typescript": "^6.0.3"
+  }
+}

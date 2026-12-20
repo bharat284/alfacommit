@@ -1,0 +1,51 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/manrope";
+
+/* Brand tokens (palette from the brand guide) */
+:root {
+  --ac-navy: #1B2340;
+  --ac-ink: #0E1326;
+  --ac-blue: #5680E9;
+  --ac-btn: #3D63D1;
+  --ac-sky: #84CEEB;
+  --ac-ocean: #5AB9EA;
+  --ac-lavender: #C1C8E4;
+  --ac-violet: #8860D0;
+  --ac-mist: #F3F5FD;
+  --ac-muted: #4A5375;
+  --ac-line: #DDE2F2;
+  --ac-max: 1232px;
+}
+
+html { scroll-behavior: smooth; }
+body { margin: 0; }
+.site {
+  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  color: var(--ac-navy);
+  background: #FBFCFF;
+  font-size: 16px;
+  line-height: 1.618;
+  position: relative;
+  overflow: hidden;
+}
+
+a { color: var(--ac-btn); }
+a:hover { opacity: .92; }
+:focus-visible { outline: 3px solid var(--ac-ocean); outline-offset: 2px; }
+
+.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 10; background: #fff; color: var(--ac-navy); padding: 8px 13px; border-radius: 8px; }
+.skip-link:focus { left: 8px; }
+
+/* Motion from the mockup: golden spiral data flow, glowing flower dots, drifting arch pattern */
+.gflow { animation: gflow 21s linear infinite; }
+@keyframes gflow { to { stroke-dashoffset: -211; } }
+.gflow2 { animation: gflow2 13s linear infinite; }
+@keyframes gflow2 { to { stroke-dashoffset: -89.1; } }
+.gpulse { animation: gpulse 8.9s ease-in-out infinite; }
+@keyframes gpulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.pdrift { animation: pdrift 55s linear infinite; }
+@keyframes pdrift { to { transform: translate(120px, 150px); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .gflow, .gflow2, .gpulse, .pdrift { animation: none; }
+}
