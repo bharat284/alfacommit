@@ -14,17 +14,17 @@ npm run preview    # serve dist/ locally
 
 ## Branches and environments
 
-| Branch   | Purpose                                  | Deploys to                     |
-|----------|------------------------------------------|--------------------------------|
-| `dev`    | Day-to-day work. Feature branches merge here. | Dev preview (to set up)   |
-| `test`   | Release candidate for review and sign-off.    | Test preview (to set up)  |
-| `master` | Production. Only promoted from `test`.        | alfacommit.com            |
+| Branch   | Purpose                                       | Site                          |
+|----------|-----------------------------------------------|-------------------------------|
+| `dev`    | Day-to-day work. Feature branches merge here. | https://dev.alfacommit.com    |
+| `test`   | Release candidate for review and sign-off.    | https://test.alfacommit.com (optional) |
+| `master` | Production. Only promoted from `test`.        | https://alfacommit.com        |
 
 Flow: `feature/*` → PR into `dev` → PR `dev` → `test` → PR `test` → `master`.
 CI (`.github/workflows/ci.yml`) type-checks and builds every push and pull request on these three branches.
-Only production builds (`DEPLOY_ENV=production`) allow search engines; dev and test builds serve a `Disallow: /` robots.txt.
+Only the production build allows search engines; dev and test serve a `Disallow: /` robots.txt.
 
-Hosting: `deploy-production.yml` publishes `master` to GitHub Pages. It needs **Settings → Pages → Source: GitHub Actions** and the custom domain (add `public/CNAME` containing `alfacommit.com`), because the site uses root-relative links. For per-branch dev/test previews, Cloudflare Pages or Netlify can be connected to the repo instead.
+Hosting is **Cloudflare Pages** (git integration builds and deploys every push). Setup steps: [docs/hosting.md](docs/hosting.md).
 
 ## Project layout
 
