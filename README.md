@@ -66,11 +66,13 @@ For real clients it uses [Supabase](https://supabase.com) (free plan covers the 
 
 Two Supabase projects keep data apart (the free plan allows two): **alfacommit-dev** for local work and `dev`/`test` builds, **alfacommit-prod** for `master` (alfacommit.com) only. Run every migration on dev first, then on prod.
 
-| Where | Supabase project | Settings |
+| Where | Supabase project | Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` in |
 |---|---|---|
-| Local `.env` | alfacommit-dev | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` |
-| CI (`dev`, `test`) | alfacommit-dev | repo variables `SUPABASE_DEV_URL`, `SUPABASE_DEV_ANON_KEY` |
-| Production deploy (`master`) | alfacommit-prod | repo variables `SUPABASE_PROD_URL`, `SUPABASE_PROD_ANON_KEY` |
+| Local work | alfacommit-dev | `.env` |
+| dev site (and test) | alfacommit-dev | the hosting provider's preview / dev environment variables |
+| Production (`master`, alfacommit.com) | alfacommit-prod | the hosting provider's production environment variables |
+
+Both values are read at build time, so each environment's build must get its own pair. CI builds without them run the portal in demo mode, which is fine.
 
 Free projects pause after about a week without traffic; move prod to the Pro plan before real clients rely on it.
 
