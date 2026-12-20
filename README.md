@@ -1,5 +1,7 @@
 # AlfaCommit website
 
+Company information (services, process, brand, templates) lives in the [Alfa wiki](wiki/README.md).
+
 Company website for **AlfaCommit**: data products, applications, operations and consulting for pharma, clinical, finance, trading and education. Static site built with [Astro](https://astro.build), including the **Insights** blog.
 
 ## Quick start
