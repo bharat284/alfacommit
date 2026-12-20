@@ -8,8 +8,8 @@ export const site = {
     "AlfaCommit designs, builds, runs and modernizes data products and applications for pharma, clinical, finance, trading and education.",
   email: "[hello@alfacommit.com]",
   consultingEmail: "[consulting@alfacommit.com]",
-  phone: "[+91 PHONE NUMBER]",
-  city: "[CITY, INDIA]",
+  phone: "+91 70755 04734",
+  city: "Hyderabad, India",
   responseTime: "[RESPONSE TIME]",
   legalLine: "[REGISTERED COMPANY NAME · CIN]",
   // Contact form endpoint (e.g. Formspree, Netlify Forms, a serverless function).
