@@ -7,4 +7,4 @@
 - [ ] Main market (India, US, UK, EU): sets spelling, privacy rules and currency
 - [ ] Social handles: are @alfacommit names free on each platform?
 - [ ] Mascot artwork for Gaja: poses and where each is used
-- [ ] Contact email and phone for the website and templates
+- [ ] Contact email for the website and templates (phone and city are set: see [Company](company.md))

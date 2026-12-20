@@ -6,6 +6,9 @@ AlfaCommit is a data-focused IT services company. We build data applications, ru
 | --- | --- |
 | Name | AlfaCommit (chosen 2026-12-20; earlier working names SunAI and Commit) |
 | Founder | Bharat |
+| Location | Hyderabad, India |
+| Phone | +91 70755 04734 |
+| Email | Not set yet |
 | Focus | Application run management and analytics, data platforms, AI readiness |
 | Domains | Finance, pharma, clinical, trading, education |
 | Service lines | Build, Operations, Consulting |
