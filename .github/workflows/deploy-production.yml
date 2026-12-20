@@ -31,8 +31,8 @@ jobs:
         env:
           DEPLOY_ENV: production
           PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
-          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
-          PUBLIC_SUPABASE_ANON_KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
+          PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_PROD_URL }}
+          PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_PROD_ANON_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -64,9 +64,21 @@ Without settings the portal runs in **demo mode**: accounts, requests and files 
 
 For real clients it uses [Supabase](https://supabase.com) (free plan covers the start: auth, Postgres and file storage) straight from the static site, so GitHub Pages hosting still works:
 
-1. Create a Supabase project. In **Authentication → URL configuration** set the site URL (`https://alfacommit.com`) and add `/portal/` and `/portal/login/?reset=1` as redirect URLs.
+Two Supabase projects keep data apart (the free plan allows two): **alfacommit-dev** for local work and `dev`/`test` builds, **alfacommit-prod** for `master` (alfacommit.com) only. Run every migration on dev first, then on prod.
+
+| Where | Supabase project | Settings |
+|---|---|---|
+| Local `.env` | alfacommit-dev | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` |
+| CI (`dev`, `test`) | alfacommit-dev | repo variables `SUPABASE_DEV_URL`, `SUPABASE_DEV_ANON_KEY` |
+| Production deploy (`master`) | alfacommit-prod | repo variables `SUPABASE_PROD_URL`, `SUPABASE_PROD_ANON_KEY` |
+
+Free projects pause after about a week without traffic; move prod to the Pro plan before real clients rely on it.
+
+For each project:
+
+1. Create the Supabase project. In **Authentication → URL configuration** set the site URL (`https://alfacommit.com`) and add `/portal/` and `/portal/login/?reset=1` as redirect URLs.
 2. Run `supabase/migrations/0001_client_portal.sql` in the SQL editor. It creates `profiles`, `requests`, `documents`, a private `client-docs` bucket (25 MB per file) and row level security: a client reads only their own rows and files, admins read all.
-3. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` (Project settings → API) in `.env` locally and as repository variables for CI/deploy. The anon key is public by design; security comes from the row level security rules.
+3. Copy the Project URL and anon key (Project settings → API) into the place shown in the table. The anon key is public by design; security comes from the row level security rules.
 4. Sign up once through `/portal/login/`, then make yourself an admin in the SQL editor:
    `update public.profiles set role = 'admin' where email = 'you@alfacommit.com';`
 
