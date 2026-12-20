@@ -62,7 +62,7 @@ Portal pages are `noindex` and left out of the sitemap.
 
 Without settings the portal runs in **demo mode**: accounts, requests and files stay in the visitor's own browser, nothing is sent anywhere. In demo mode an email starting with `admin@` gets the team view.
 
-For real clients it uses [Supabase](https://supabase.com) (free plan covers the start: auth, Postgres and file storage) straight from the static site, so GitHub Pages hosting still works:
+For real clients it uses [Supabase](https://supabase.com) (free plan covers the start: auth, Postgres and file storage) straight from the static site, so static hosting on Cloudflare Pages still works:
 
 Two Supabase projects keep data apart (the free plan allows two): **alfacommit-dev** for local work and `dev`/`test` builds, **alfacommit-prod** for `master` (alfacommit.com) only. Run every migration on dev first, then on prod.
 
@@ -78,7 +78,7 @@ Free projects pause after about a week without traffic; move prod to the Pro pla
 
 For each project:
 
-1. Create the Supabase project. In **Authentication → URL configuration** set the site URL (`https://alfacommit.com`) and add `/portal/` and `/portal/login/?reset=1` as redirect URLs.
+1. Create the Supabase project. In **Authentication → URL configuration** set the site URL (`https://alfacommit.com` for prod, `https://dev.alfacommit.com` for dev) and add `/portal/` and `/portal/login/?reset=1` on that domain as redirect URLs (plus `http://localhost:4321/**` on dev).
 2. Run `supabase/migrations/0001_client_portal.sql` in the SQL editor. It creates `profiles`, `requests`, `documents`, a private `client-docs` bucket (25 MB per file) and row level security: a client reads only their own rows and files, admins read all.
 3. Copy the Project URL and anon key (Project settings → API) into the place shown in the table. The anon key is public by design; security comes from the row level security rules.
 4. Sign up once through `/portal/login/`, then make yourself an admin in the SQL editor:
