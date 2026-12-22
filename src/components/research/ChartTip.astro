@@ -1,0 +1,22 @@
+---
+// Hover / focus tooltip for any chart mark with data-tip. Include once per page.
+---
+<div class="rtip" id="rtip" role="status" aria-live="polite"></div>
+<script>
+  const tip = document.getElementById("rtip")!;
+  const show = (el: HTMLElement, x: number, y: number) => {
+    tip.textContent = el.dataset.tip ?? "";
+    tip.classList.add("is-on");
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = `${Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8)}px`;
+    tip.style.top = `${Math.max(8, y - h - 13)}px`;
+  };
+  const hide = () => tip.classList.remove("is-on");
+  document.querySelectorAll<HTMLElement>("[data-tip]").forEach((el) => {
+    el.addEventListener("pointermove", (e) => show(el, e.clientX, e.clientY));
+    el.addEventListener("pointerleave", hide);
+    el.addEventListener("focus", () => { const b = el.getBoundingClientRect(); show(el, b.left + b.width / 2, b.top); });
+    el.addEventListener("blur", hide);
+  });
+  window.addEventListener("scroll", hide, { passive: true });
+</script>

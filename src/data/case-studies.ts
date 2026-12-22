@@ -26,6 +26,16 @@ export const caseStudies: CaseStudy[] = [
     notice: "This is a solution blueprint, not a client story. The sponsor is invented, and every study, subject and result on the screens is synthetic. Timings are planning assumptions.",
     updated: "2026-12-22",
   },
+  {
+    slug: "hyderabad-real-estate-ai",
+    domain: "Real estate",
+    type: "Industry case study",
+    title: "Hyderabad is selling homes. Can AI help it sell them better?",
+    lead: "How AI can improve marketing, sales, pricing decisions and customer satisfaction for Hyderabad's developers, what the evidence supports so far, and where to start.",
+    summary: "How AI can improve marketing, sales, pricing and customer satisfaction in Hyderabad real estate, with cited 2026 market data and a 90-day starting plan.",
+    notice: "This is an industry case study, not a client story. Market figures come from the public sources listed below. The buyer journey and the calculator are illustrative and say so.",
+    updated: "2026-12-22",
+  },
 ];
 
 /** A public source cited on a case study page. */

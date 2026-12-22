@@ -1,0 +1,315 @@
+---
+import CaseStudyLayout from "../../components/case-study/CaseStudyLayout.astro";
+import Bars from "../../components/research/Bars.astro";
+import Columns from "../../components/research/Columns.astro";
+import Stats from "../../components/research/Stats.astro";
+import ChartTip from "../../components/research/ChartTip.astro";
+import { realEstateSources as S, type RealEstateSourceId } from "../../data/real-estate-sources";
+import "../../styles/research.css";
+import "../../styles/real-estate.css";
+
+const order = Object.keys(S) as RealEstateSourceId[];
+const n = (id: RealEstateSourceId) => order.indexOf(id) + 1;
+/** Inline citation markup, for set:html. */
+const c = (...ids: RealEstateSourceId[]) => ids.map((id) => `<a href="#ref-${n(id)}">[${n(id)}]</a>`).join(" ");
+
+const sections = [
+  { id: "short", label: "In short" },
+  { id: "market", label: "The market" },
+  { id: "customer", label: "Where buyers lose patience" },
+  { id: "uses", label: "Where AI helps" },
+  { id: "journey", label: "One buyer's journey" },
+  { id: "calculator", label: "Calculator" },
+  { id: "evidence", label: "The evidence" },
+  { id: "risks", label: "Risks and rules" },
+  { id: "plan", label: "First 90 days" },
+];
+
+const uses = [
+  {
+    area: "Marketing",
+    does: "Groups enquiries by budget, location and intent, drafts ads in Telugu, Hindi and English, and shows which channel produces site visits instead of just form fills.",
+    data: "Ad spend, enquiry source, visit and booking records under one buyer ID",
+    human: "Approves every ad. Checks price, area and RERA number against the registered project.",
+    measure: "Marketing cost per site visit and per booking",
+    buyer: "Sees homes that fit the budget",
+  },
+  {
+    area: "Sales",
+    does: "Answers new enquiries at any hour, asks a few qualifying questions, books the visit and ranks the day's follow-ups for the sales team.",
+    data: "CRM history, call notes, live unit availability, approved price list",
+    human: "Runs the visit, negotiates and closes. Takes over whenever the buyer asks for a person.",
+    measure: "Time to first reply; enquiry-to-visit rate",
+    buyer: "Gets a useful answer while still interested",
+  },
+  {
+    area: "Pricing and launches",
+    does: "Forecasts how fast each unit type will sell, flags slow stock early and tests what a price or payment-plan change could do.",
+    data: "Own bookings and cancellations, competing launches, registrations, micro-market prices",
+    human: "Sets the price. The model gives a range and its reasons, never the final number.",
+    measure: "Forecast error by unit type; months of unsold stock",
+    buyer: "Finds a fair price and a home size people want",
+  },
+  {
+    area: "After booking",
+    does: "Sends construction and payment updates, answers document and loan questions, sorts complaints and warns when a buyer has gone quiet or a promise is at risk.",
+    data: "Construction schedule, payment ledger, agreements, ticket history",
+    human: "Owns every delay conversation, refund and dispute.",
+    measure: "Complaint resolution time; satisfaction at each milestone",
+    buyer: "Knows what is happening without having to chase",
+  },
+];
+
+const steps = [
+  { t: "Sunday, 9:40 pm", h: "Enquiry", a: "A buyer fills in a portal form for a 3BHK in Kokapet. The sales office is closed.", b: "An assistant replies on the buyer's chosen channel, says it is an AI, and answers from the approved project sheet." },
+  { t: "Monday morning", h: "First call", a: "Three projects call. Each asks for the same budget and move-in date again.", b: "One salesperson calls with the budget, commute and loan status already on screen." },
+  { t: "Saturday", h: "Site visit", a: "The buyer waits, then sees a unit type that is over budget.", b: "The visit is booked around two units that fit and are still available." },
+  { t: "The next week", h: "Decision", a: "Discounts are agreed over the phone. Nobody records why a buyer walks away.", b: "The offer stays inside approved limits. The reason for a yes or a no goes back into the pricing review." },
+  { t: "The next three years", h: "Construction", a: "The buyer calls to ask about progress and hears a different date each time.", b: "Updates come from the site schedule each month. If a date slips, a named person calls first." },
+];
+
+const evidence = [
+  { claim: "A fast reply matters", says: `Firms that contacted an online lead within an hour were nearly 7 times as likely to qualify it as those that waited an hour longer ${c("hbrLeads")}.`, grade: "Measured", catch: "US firms, all industries, 2011. The direction is likely to hold; do not copy the number." },
+  { claim: "AI tools bring in bookings", says: `Anarock says its chatbots, lead-scoring model and 24x7 engagement tools contribute 40–60% of bookings for some leading projects ${c("anarockAi")}.`, grade: "Company claim", catch: "\"Contribute to\" is not \"caused\". No comparison group is given." },
+  { claim: "Hyderabad developers already use it", says: `ASBL says it uses AI to identify customers, automate outreach and simplify financing ${c("asbl")}.`, grade: "Company claim", catch: "Sponsored release with no sales result attached." },
+  { claim: "Sales could move 30–50% faster", says: `EY-Parthenon and CREDAI project 30–50% higher sales velocity and 20–50% lower customer acquisition cost for early adopters ${c("eyCredai")}.`, grade: "Projection", catch: "What could happen, not what has been observed." },
+  { claim: "Most firms are not there yet", says: `91% of companies surveyed in India were piloting or planning AI in corporate real estate. Only 5% of surveyed companies had met most of their AI goals ${c("jll")}.`, grade: "Survey", catch: "Corporate property teams, not home sales. JLL does not say if the 5% is India only." },
+];
+
+const faq = [
+  { q: "How can AI help real estate marketing and sales in Hyderabad?", a: "It can reply to enquiries at any hour, rank follow-ups, match buyers to available units and show which marketing channels lead to site visits and bookings. The sales team still runs visits, negotiates and closes." },
+  { q: "Will AI replace the sales team?", a: "We would not plan for that. A home is a very large purchase, and buyers want to talk to a person. The sensible use is to remove waiting, repeated questions and missed follow-ups so salespeople spend more time with serious buyers." },
+  { q: "Can AI set flat prices?", a: "It can forecast demand and suggest a range. A person should set the price. Zillow closed its home-buying business in 2021 after finding that home prices were far harder to forecast than it expected." },
+  { q: "What data does a developer need to start?", a: "Enquiries, calls, visits, bookings and cancellations linked by one buyer ID, plus an accurate list of available units and approved prices. For most teams, joining these records is the first piece of work." },
+  { q: "Is it legal to use AI to call or message property leads in India?", a: "Telecom rules and the Digital Personal Data Protection Act both apply, and meeting one does not cover the other. The core notice and consent duties of the Act start in May 2027. Take legal advice before you launch." },
+];
+
+// Starting values for the calculator. Examples only, not benchmarks.
+const rates = [
+  { id: "reach", label: "Enquiries you actually speak to", now: 40, then: 55 },
+  { id: "visit", label: "Of those, people who visit the site", now: 15, then: 15 },
+  { id: "book", label: "Of those, people who book", now: 8, then: 8 },
+];
+---
+<CaseStudyLayout
+  slug="hyderabad-real-estate-ai"
+  sections={sections}
+  sources={order.map((id) => S[id])}
+  faq={faq}
+  cta={{ title: "Do your enquiry and booking records agree?", text: "Bring us one project's data. We will show you where buyers drop out and whether AI is the right fix.", link: { href: "/research/data-quality/", label: "Read our data quality report" } }}
+>
+  <section class="cs-band" id="short">
+    <div class="cs-wrap">
+      <h2>In short</h2>
+      <div class="re-gap">
+        <p class="re-short">Hyderabad's builders are launching homes faster than they sell them, and most homes sold now cost ₹1 crore or more. Buyers at that price expect quick answers, honest dates and a price that makes sense.</p>
+        <p class="re-short">AI can help with all three. The strongest case today is in replying faster and following up properly. Forecasting demand comes next. Neither works until enquiry, visit, booking and construction records are joined up.</p>
+      </div>
+      <Stats stats={[
+        { value: "29,125", label: "homes sold in January to September 2026, the best first nine months since 2018", ref: n("kf9m") },
+        { value: "~3 in 4", label: "of those homes were priced at ₹1 crore or more", ref: n("kf9m") },
+        { value: "+120%", label: "new launches in July to September 2026 against a year earlier; sales rose 15%", ref: n("anarockQ3") },
+        { value: "1,076", label: "homebuyer complaints pending at Telangana RERA, of 2,920 received since 2017", ref: n("rera") },
+      ]} />
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="market">
+    <div class="cs-wrap">
+      <h2>More homes to choose from, and less agreement on the numbers</h2>
+      <p class="cs-lead">Builders launched far more homes than they sold in the third quarter of 2026. A buyer has more choice, so each enquiry is harder to win and costs more to lose.</p>
+      <div class="rgrid">
+        <figure class="re-fig">
+          <figcaption><h3>Launches more than doubled in a year</h3><p>Hyderabad homes, July to September, units (approximate)</p></figcaption>
+          <Columns max={20500} height={200} cols={[
+            { label: "Sold", sub: "Q3 2025", value: 11305, text: "11,305" },
+            { label: "Launched", sub: "Q3 2025", value: 8630, text: "8,630" },
+            { label: "Sold", sub: "Q3 2026", value: 12970, text: "12,970" },
+            { label: "Launched", sub: "Q3 2026", value: 18950, text: "18,950", emph: true },
+          ]} />
+          <p class="re-fig__src">Source: Anarock, reported by AptLok <Fragment set:html={c("anarockQ3")} /></p>
+        </figure>
+        <figure class="re-fig">
+          <figcaption><h3>Two trackers, two different markets</h3><p>Hyderabad, first half of 2026, units and change on a year earlier</p></figcaption>
+          <Bars max={330000} unit="" rows={[
+            { label: "Homes sold: Knight Frank", value: 19249, text: "19,249 (+1%)" },
+            { label: "Homes sold: CRE Matrix", value: 26068, text: "26,068 (−13%)", emph: true },
+            { label: "Unsold homes: Knight Frank", value: 56095, text: "56,095 (+3%)" },
+            { label: "Unsold homes: CRE Matrix", value: 142722, text: "1,42,722 (+21%)", emph: true },
+          ]} />
+          <p class="re-fig__src">Sources: Knight Frank <Fragment set:html={c("kfH1")} />; CRE Matrix, reported by AptLok <Fragment set:html={c("creMatrix")} />. The two firms use their own coverage and methods, so the figures should not be added or averaged.</p>
+        </figure>
+      </div>
+      <div class="re-gap">
+        <p class="cs-text">The second chart is the real problem for a decision maker. One respected tracker says sales rose slightly and unsold stock barely moved. Another says sales fell and unsold stock jumped by a fifth. A developer choosing a launch price in Kokapet could defend opposite decisions with either report.</p>
+        <p class="cs-text">City reports are useful background. The better signal is a developer's own record of who enquired, who visited, who booked and why the rest did not. Few competitors can see that data, and AI is only as good as the state it is in.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-band" id="customer">
+    <div class="cs-wrap">
+      <h2>Buyers judge a builder before the sale and long after it</h2>
+      <p class="cs-lead">It is tempting to use AI only to win the enquiry. The customer's opinion is shaped just as much by what happens between registration and possession.</p>
+      <div class="rgrid">
+        <figure class="re-fig">
+          <figcaption><h3>The stage that most shapes a buyer's view of the builder</h3><p>Share of residential customers, India</p></figcaption>
+          <Bars rows={[
+            { label: "Before purchase: assessing the property", value: 44 },
+            { label: "During purchase: registration to possession", value: 46, emph: true },
+            { label: "After purchase: living there", value: 10 },
+          ]} />
+          <p class="re-fig__src">Source: KPMG in India, 2025 <Fragment set:html={c("kpmgCx")} /></p>
+        </figure>
+        <figure class="re-fig">
+          <figcaption><h3>How quickly companies answer a web enquiry</h3><p>Share of 2,241 US companies tested, all industries, 2011</p></figcaption>
+          <Bars rows={[
+            { label: "Within 1 hour", value: 37 },
+            { label: "1 to 24 hours", value: 16 },
+            { label: "More than 24 hours", value: 24 },
+            { label: "Never", value: 23, emph: true },
+          ]} />
+          <p class="re-fig__src">Source: Harvard Business Review study, reported by SmartCompany <Fragment set:html={c("hbrLeads")} />. Older and not Indian. We found no comparable public test for Hyderabad.</p>
+        </figure>
+      </div>
+      <p class="cs-text re-gap">Price adds to the pressure. In Anarock's 2026 survey, 65% of respondents across 14 Indian cities were at least moderately concerned about rising prices, and 18% said they might postpone indefinitely or cancel <Fragment set:html={c("anarockSurvey")} />. A worried buyer who waits two days for a reply has a good reason to walk away.</p>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="uses">
+    <div class="cs-wrap">
+      <h2>Four places AI can earn its keep</h2>
+      <p class="cs-lead">For each one, decide in advance what a person still controls and which number should move.</p>
+      <table class="cs-table cs-table--stack">
+        <thead><tr><th scope="col">Area</th><th scope="col">What AI does</th><th scope="col">Data it needs</th><th scope="col">What people keep</th><th scope="col">What to measure</th><th scope="col">What the buyer notices</th></tr></thead>
+        <tbody>
+          {uses.map((u) => (
+            <tr><th scope="row">{u.area}</th><td data-l="What AI does">{u.does}</td><td data-l="Data it needs">{u.data}</td><td data-l="What people keep">{u.human}</td><td data-l="What to measure">{u.measure}</td><td data-l="What the buyer notices">{u.buyer}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--dark" id="journey">
+    <div class="cs-wrap">
+      <h2>One buyer, two experiences</h2>
+      <p class="cs-lead">An illustrative journey for a 3BHK buyer. It is not based on a real customer or project.</p>
+      <ol class="re-steps">
+        {steps.map((s) => (
+          <li class="re-step">
+            <div><h3>{s.h}</h3><p>{s.t}</p></div>
+            <p><b>Without joined-up data</b>{s.a}</p>
+            <p><b>With AI and one buyer record</b>{s.b}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="cs-band" id="calculator">
+    <div class="cs-wrap">
+      <h2>What would a better follow-up rate be worth?</h2>
+      <p class="cs-lead">Put in your own project's numbers. The starting values are examples to show the arithmetic, not industry benchmarks.</p>
+      <form class="re-calc" id="re-calc">
+        <fieldset>
+          <legend>Your monthly numbers</legend>
+          <table>
+            <tbody>
+              <tr><th scope="row"><label for="leads">Enquiries a month</label></th><td colspan="2"><input id="leads" type="number" inputmode="numeric" min="0" step="1" value="1000" /></td></tr>
+              <tr><th scope="row"><label for="spend">Marketing spend a month (₹)</label></th><td colspan="2"><input id="spend" type="number" inputmode="numeric" min="0" step="any" value="1000000" /></td></tr>
+            </tbody>
+            <tbody>
+              <tr><td></td><th scope="col">Today (%)</th><th scope="col">Target (%)</th></tr>
+              {rates.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  <td><input id={`${r.id}-now`} aria-label={`${r.label}, today, percent`} type="number" inputmode="decimal" min="0" max="100" step="any" value={r.now} /></td>
+                  <td><input id={`${r.id}-then`} aria-label={`${r.label}, target, percent`} type="number" inputmode="decimal" min="0" max="100" step="any" value={r.then} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </fieldset>
+        <div class="re-out" aria-live="polite">
+          <dl>
+            <div><dt>Bookings a month, today</dt><dd id="o-now">4.8</dd></div>
+            <div><dt>Bookings a month, target</dt><dd id="o-then">6.6</dd></div>
+            <div><dt>Marketing cost per booking, today</dt><dd id="o-cnow">₹2,08,333</dd></div>
+            <div><dt>Marketing cost per booking, target</dt><dd id="o-cthen">₹1,51,515</dd></div>
+          </dl>
+          <p>This assumes the extra people you reach are as likely to visit and book as the ones you reach today. They may be less keen, so lower the target visit rate to test that. The cost of the AI system is not included.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="evidence">
+    <div class="cs-wrap">
+      <h2>What the evidence supports so far</h2>
+      <p class="cs-lead">There are many bold claims about AI in property and very few controlled results. We found no independent, published study of AI in Hyderabad home sales.</p>
+      <table class="cs-table cs-table--stack">
+        <thead><tr><th scope="col">Claim</th><th scope="col">What the source says</th><th scope="col">Type</th><th scope="col">Read it with care</th></tr></thead>
+        <tbody>
+          {evidence.map((e) => (
+            <tr><th scope="row">{e.claim}</th><td data-l="What the source says"><Fragment set:html={e.says} /></td><td data-l="Type">{e.grade}</td><td data-l="Read it with care">{e.catch}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="cs-text re-gap">Our view: this is enough to justify a small trial on one project with a comparison group. It is not enough to promise a 50% jump in sales.</p>
+    </div>
+  </section>
+
+  <section class="cs-band" id="risks">
+    <div class="cs-wrap">
+      <h2>Risks and rules to settle first</h2>
+      <div class="cs-cards re-risks re-gap">
+        <div>
+          <h3>Do not hand pricing to a model</h3>
+          <p class="cs-text">Zillow used forecasts to buy homes in the US. In 2021 it closed the business, wrote down about $304 million of homes in one quarter and cut around a quarter of its staff. Its chief executive said the unpredictability of home prices "far exceeds what we anticipated" <Fragment set:html={c("zillow")} />.</p>
+        </div>
+        <div>
+          <h3>Get consent for data and for contact</h3>
+          <p class="cs-text">Telecom rules and the Digital Personal Data Protection Act apply separately. The Act's core notice and consent duties start on 13 May 2027 <Fragment set:html={c("consent")} />. Failing to protect personal data can bring a penalty of up to ₹250 crore <Fragment set:html={c("pib")} />.</p>
+        </div>
+        <div>
+          <h3>Advertise only registered projects</h3>
+          <p class="cs-text">A project cannot be marketed before RERA registration, and Telangana RERA has treated even "coming soon" teasers as advertising <Fragment set:html={c("ksk")} />. AI can produce adverts very quickly, so the approval step has to be just as firm.</p>
+        </div>
+        <div>
+          <h3>Keep AI from making promises</h3>
+          <p class="cs-text">An assistant should answer only from approved documents, say that it is an AI and pass price, legal and possession-date questions to a person when the answer is not on file. This is our recommendation, not a quoted rule.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="plan">
+    <div class="cs-wrap">
+      <h2>A first 90 days on one project</h2>
+      <p class="cs-lead">Start with one project and one measurable problem. These timings are our planning assumptions and depend on the state of your data.</p>
+      <ol class="re-plan">
+        <li><b>Days 1 to 30</b><h3>Join the records</h3><p>Link enquiries, calls, visits, bookings and cancellations by buyer. Clean the unit list. Record today's reply time and conversion rates, because without them no one can prove a gain later.</p></li>
+        <li><b>Days 31 to 60</b><h3>Trial faster replies</h3><p>Let the assistant handle a random half of new enquiries and leave the rest with the current process. Review conversations every week, in every language you offer.</p></li>
+        <li><b>Days 61 to 90</b><h3>Decide with numbers</h3><p>Compare visit rates, bookings so far and buyer feedback between the two groups. Extend, fix or stop. If it works, take on demand forecasting and updates for booked customers next.</p></li>
+      </ol>
+      <p class="cs-text re-gap">Bookings take longer than 90 days to settle, so judge the trial on reply time and site visits first. Related reading: <a href="/blog/ai-prototype-to-production-pilot-purgatory/">why AI prototypes stall before production</a>.</p>
+    </div>
+  </section>
+  <ChartTip />
+</CaseStudyLayout>
+<script>
+  const form = document.getElementById("re-calc") as HTMLFormElement;
+  const num = (id: string, max = Infinity) => Math.min(Math.max(Number((document.getElementById(id) as HTMLInputElement).value) || 0, 0), max);
+  const set = (id: string, text: string) => { document.getElementById(id)!.textContent = text; };
+  const update = () => {
+    for (const when of ["now", "then"]) {
+      const bookings = ["reach", "visit", "book"].reduce((x, r) => (x * num(`${r}-${when}`, 100)) / 100, num("leads"));
+      set(`o-${when}`, bookings.toLocaleString("en-IN", { maximumFractionDigits: 1 }));
+      set(`o-c${when}`, bookings > 0 ? `₹${Math.round(num("spend") / bookings).toLocaleString("en-IN")}` : "n/a");
+    }
+  };
+  form.addEventListener("input", update);
+  form.addEventListener("submit", (e) => e.preventDefault());
+  update();
+</script>
