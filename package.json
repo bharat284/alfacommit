@@ -10,6 +10,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "icons": "node scripts/build-tool-icons.mjs",
+    "case-study-data": "node scripts/build-case-study-data.mjs",
     "astro": "astro"
   },
   "engines": {

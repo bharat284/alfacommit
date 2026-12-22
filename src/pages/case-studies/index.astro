@@ -1,0 +1,22 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import { caseStudies } from "../../data/case-studies";
+import { site } from "../../site.config";
+import "../../styles/case-study.css";
+---
+<Base title={`Case studies | ${site.name}`} description="Detailed AlfaCommit case studies: the problem, the plan from discovery to deployment, and how the finished solution looks and works.">
+  <PageHero eyebrow="Case studies" title="How the work gets done, start to finish." lead="Each case study follows one problem from planning to live operation. We say on every page what is real, what is illustrative and where the facts come from." />
+  <section class="cs-band">
+    <div class="cs-wrap cs-cards">
+      {caseStudies.map((c) => (
+        <a class="cs-card" href={`/case-studies/${c.slug}/`}>
+          <span class="cs-card__k">{c.domain}</span>
+          <span class="cs-card__t">{c.title}</span>
+          <span class="cs-card__s">{c.summary}</span>
+          <span class="cs-card__f"><span>{c.type}</span><b>Read case study →</b></span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
