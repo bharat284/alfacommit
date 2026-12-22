@@ -1,0 +1,39 @@
+---
+// Kaplan-Meier curves from the week 6 landmark, drawn at build time from the synthetic data.
+import data from "../../data/case-study-data.json";
+const W = 720, H = 330, L = 50, R = 12, T = 12, B = 44, MAX = 24;
+const x = (m: number) => L + (Math.min(m, MAX) / MAX) * (W - L - R);
+const y = (s: number) => T + (1 - s) * (H - T - B);
+const path = (steps: number[][]) => {
+  let d = `M${x(0)} ${y(1)}`;
+  for (const [t, s] of steps.slice(1)) { if (t > MAX) break; d += `H${x(t).toFixed(1)}V${y(s).toFixed(1)}`; }
+  return `${d}H${x(MAX)}`;
+};
+const groups = [
+  { key: "a", name: "ctDNA fell by half or more", color: "#2B9BD6", ink: "#17688F", g: data.km.a, lx: 9.2, ly: 0.8 },
+  { key: "b", name: "ctDNA did not fall by half", color: "#6B45B8", ink: "#6B45B8", g: data.km.b, lx: 0.8, ly: 0.2 },
+];
+const months = [0, 6, 12, 18, 24];
+---
+<div class="cs-scroll">
+<svg class="km" viewBox={`0 0 ${W} ${H + 84}`} role="img" aria-label={`Progression-free survival from week 6. Median ${data.km.a.median} months when ctDNA fell by half or more, ${data.km.b.median} months when it did not.`}>
+  {[0, 0.25, 0.5, 0.75, 1].map((s) => <><line x1={L} x2={W - R} y1={y(s)} y2={y(s)} stroke="#DDE2F2" /><text x={L - 8} y={y(s) + 5} text-anchor="end">{s * 100}%</text></>)}
+  {months.map((m) => <text x={x(m)} y={H - B + 20} text-anchor={m === 24 ? "end" : "middle"}>{m}</text>)}
+  <text x={(L + W - R) / 2} y={H - 4} text-anchor="middle">Months from the week 6 blood draw</text>
+  {groups.map(({ g, color, name, ink, lx, ly }) => (
+    <>
+      <path d={path(g.steps)} fill="none" stroke={color} stroke-width="2.5" />
+      {g.cens.filter(([t]) => t <= MAX).map(([t, s]) => <line x1={x(t)} x2={x(t)} y1={y(s) - 5} y2={y(s) + 5} stroke={color} stroke-width="1.5" />)}
+      <text x={x(lx)} y={y(ly)} style={`fill:${ink};font-weight:700`}>{name}</text>
+      <text x={x(lx)} y={y(ly) + 19} style={`fill:${ink}`}>Median {g.median} months</text>
+    </>
+  ))}
+  <text x="0" y={H + 26} style="font-weight:700">Still at risk</text>
+  {groups.map(({ g, color, name }, i) => (
+    <>
+      <rect x="0" y={H + 38 + i * 24} width="12" height="12" rx="3" fill={color}><title>{name}</title></rect>
+      {months.map((m, j) => <text x={x(m)} y={H + 49 + i * 24} text-anchor={m === 24 ? "end" : "middle"}>{g.risk[j]}</text>)}
+    </>
+  ))}
+</svg>
+</div>

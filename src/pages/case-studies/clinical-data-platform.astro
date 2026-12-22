@@ -1,4 +1,345 @@
 ---
 import CaseStudyLayout from "../../components/case-study/CaseStudyLayout.astro";
+import AppScreen from "../../components/case-study/AppScreen.astro";
+import SurvivalPlot from "../../components/case-study/SurvivalPlot.astro";
+import data from "../../data/case-study-data.json";
+import { sections, pieces, sources7, layers, decisions, phases, planWeeks, trace, roles, measures, faq, refs } from "../../data/clinical-data-platform";
+import "../../styles/clinical-data-platform.css";
+
+const { totals, cohort, samples, km, example: ex } = data;
+const nf = (n: number) => n.toLocaleString("en-GB");
+
+// Which data each study has ready to use, shown in the study list.
+const kinds = ["ctDNA", "Tissue markers", "Scans", "Samples", "Results"];
+const has: Record<string, number[]> = { "SYN-101": [1, 1, 1, 1, 1], "SYN-204": [1, 1, 1, 1, 1], "SYN-301": [1, 1, 1, 1, 1], "SYN-305": [0, 0, 0, 0, 0] };
+const found = data.studies.filter((s) => has[s.id]);
+
+const rules = [
+  { label: "Treated with a PD-1 inhibitor", src: "Treatment arm, clinical database" },
+  { label: "PD-L1 tumour score of 1% or higher", src: "Pathology, baseline tissue" },
+  { label: "No EGFR or ALK alteration found", src: "Genomic findings" },
+  { label: "ctDNA measured at baseline and week 6", src: "Genomics vendor, plasma" },
+  { label: "Baseline scan and at least one follow-up", src: "Imaging index" },
+  { label: "Still in follow-up without progression at week 6", src: "Analysis dataset" },
+];
+const running = rules.map((_, i) => data.counts[(1 << (i + 1)) - 1]);
+
+// Example subject. Weeks from first dose; sum of target lesion diameters (mm); ctDNA (% of cell-free DNA).
+const visits = [
+  { w: 0, mm: 68, ct: 3.2 }, { w: 6, mm: 47, ct: 0.9 }, { w: 12, mm: 39, ct: 0.3 }, { w: 20, mm: 36, ct: 0.2 },
+  { w: 28, mm: 37, ct: 0.4 }, { w: 36, mm: 41, ct: 1.1 }, { w: 44, mm: 52, ct: 2.9 },
+];
+const VW = 760, vx = (w: number) => 150 + (w / 44) * (VW - 180);
+const line = (f: (v: (typeof visits)[number]) => number) => visits.map((v, i) => `${i ? "L" : "M"}${vx(v.w).toFixed(1)} ${f(v).toFixed(1)}`).join("");
+const yMm = (v: { mm: number }) => 110 - (v.mm / 70) * 75;
+const yCt = (v: { ct: number }) => 222 - (v.ct / 3.4) * 75;
+const maxTps = Math.max(...cohort.tpsBins.map((b) => b.n));
+const byStudy = cohort.byStudy.map((s) => `${s.n} from ${s.id}`).join(", ");
 ---
-<CaseStudyLayout slug="clinical-data-platform" sections={[]} sources={[]} cta={{ title: "Planning something similar?", text: "Tell us what you have today." }} />
+<CaseStudyLayout
+  slug="clinical-data-platform"
+  sections={sections}
+  sources={refs}
+  faq={faq}
+  cta={{ title: "Have a question your data should answer?", text: "Bring us that one question and a list of the systems you have. We will tell you what it would take to answer it.", link: { href: "/services/gxp-computer-system-validation/", label: "How we validate" } }}
+>
+  <section class="cs-band" id="problem">
+    <div class="cs-wrap">
+      <h2>One good question, seven places to look.</h2>
+      <p class="cs-lead">Picture a bioscientist in a mid-size oncology company. She wants to know: <strong>in lung cancer patients on a PD-1 inhibitor, does an early fall in circulating tumour DNA (ctDNA) go with a longer time before the cancer grows?</strong> The company has already collected everything she needs. It is just spread across seven teams.</p>
+      <table class="cs-table cs-table--stack">
+        <thead><tr><th>What she needs</th><th>Where it sits</th><th>Who she has to ask</th></tr></thead>
+        <tbody>{pieces.map((p) => <tr><th scope="row">{p.need}</th><td data-l="Where">{p.where}</td><td data-l="Ask">{p.owner}</td></tr>)}</tbody>
+      </table>
+      <p class="cs-text" style="margin-top: 34px">Each request goes out separately and comes back as a file with its own subject IDs, date formats and data cut. She joins them by hand in a spreadsheet. If a colleague asks the same question next month, the work starts again, and the two answers may not agree.</p>
+      <p class="cs-text">The platform in this blueprint removes that joining work. The seven kinds of data arrive once, get checked once and stay connected.</p>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="data">
+    <div class="cs-wrap">
+      <h2>Seven kinds of data, one connected record.</h2>
+      <p class="cs-lead">Bringing files into one place is the easy part. The value comes from the key that joins each one to the rest, and from knowing the trap that breaks it.</p>
+      <table class="cs-table cs-table--stack">
+        <thead><tr><th>Data</th><th>Comes from</th><th>Standard we map to</th><th>Joined by</th><th>What usually breaks</th></tr></thead>
+        <tbody>{sources7.map((s) => <tr><th scope="row">{s.name}</th><td data-l="From">{s.from}</td><td data-l="Standard">{s.standard}</td><td data-l="Joined by">{s.key}</td><td data-l="Trap">{s.trap}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--dark" id="design">
+    <svg width="100%" height="100%" aria-hidden="true" class="cdp-pat"><rect class="pdrift" x="-120" y="-150" width="200%" height="200%" fill="url(#archesT)"/></svg>
+    <div class="cs-wrap">
+      <h2>How it fits together.</h2>
+      <p class="cs-lead">Data moves through four layers. Any number on a screen can be followed back through them to the file it came from.</p>
+      <div class="flow">
+        <ul class="flow__in" aria-label="Sources">{sources7.map((s) => <li>{s.name}</li>)}</ul>
+        <ol class="flow__layers">{layers.map((l) => <li><h3>{l.name}</h3><p>{l.text}</p></li>)}</ol>
+        <p class="flow__rail"><strong>Across every layer:</strong> consent and access rules, audit trail, data checks and lineage.</p>
+      </div>
+      <h3 class="cdp-sub">Four choices that matter most</h3>
+      <dl class="choices">{decisions.map((d) => <div><dt>{d.title}</dt><dd>{d.text}</dd></div>)}</dl>
+      <p class="cdp-stack"><strong>A typical stack:</strong> Databricks or Snowflake for storage, Airflow and dbt for pipelines, PostgreSQL for app data, FastAPI and React for the app, R and Python for statistics. We fit this to what your company already runs.</p>
+    </div>
+  </section>
+
+  <section class="cs-band" id="plan">
+    <div class="cs-wrap">
+      <h2>From planning to deployment.</h2>
+      <p class="cs-lead">The product development life cycle (PDLC) for a first release with five completed studies. Phases overlap on purpose: data loading starts before design ends, because real data is what tests a design.</p>
+      <div class="gantt" role="img" aria-label={`Timeline in weeks: ${phases.map((p) => `${p.name} ${p.from} to ${p.to}`).join("; ")}`}>
+        {phases.map((p) => (
+          <div class="gantt__row">
+            <span class="gantt__n">{p.name}</span>
+            <span class="gantt__t"><i class:list={{ live: p.from >= 31 }} style={`left:${((p.from - 1) / planWeeks) * 100}%;width:${((p.to - p.from + 1) / planWeeks) * 100}%`}></i></span>
+            <span class="gantt__w">{p.name.startsWith("Run") ? `From week ${p.from}` : `Weeks ${p.from} to ${p.to}`}</span>
+          </div>
+        ))}
+      </div>
+      <div class="phases">
+        {phases.map((p) => (
+          <section class="phase">
+            <div class="phase__h"><h3>{p.name}</h3><p>{p.goal}</p></div>
+            <div>
+              <ul>{p.do.map((d) => <li>{d}</li>)}</ul>
+              <p class="phase__ex"><strong>In this project:</strong> {p.example}</p>
+            </div>
+            <dl>
+              <dt>What you receive</dt><dd>{p.outputs}</dd>
+              <dt>Who is in the room</dt><dd>{p.who}</dd>
+              <dt>Question before moving on</dt><dd class="gate">{p.gate}</dd>
+            </dl>
+          </section>
+        ))}
+      </div>
+      <h3 class="cdp-sub">One requirement, followed all the way through</h3>
+      <p class="cs-text">Traceability sounds abstract until you follow a single line. This is the consent requirement, from the first workshop to daily operation.</p>
+      <dl class="trace">{trace.map((t) => <div><dt>{t.step}</dt><dd>{t.text}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="walkthrough">
+    <div class="cs-wrap">
+      <h2>How the app looks and works.</h2>
+      <p class="cs-lead">Back to our bioscientist and her ctDNA question. These are the screens she goes through, in order, from an empty search box to a result she can share. All of it runs on {nf(totals.subjects)} synthetic subjects in {totals.studies} made-up studies. “Cohort Workbench” is a working name.</p>
+
+      <AppScreen id="find" step="Find the right studies" tab="Studies" crumb="Studies" caption="A lock means the study exists but its data is closed to this user.">
+        <p slot="does">She types her topic in plain words. She sees which studies cover it and, just as important, which data each one actually has.</p>
+        <p slot="behind">The search understands synonyms, so “lung cancer” finds NSCLC and adenocarcinoma. A running blinded study is listed without its arms or outcomes.</p>
+        <div class="search"><span>NSCLC with ctDNA and a PD-1 inhibitor</span><b>Search</b></div>
+        <p class="app__note">{found.length} of {totals.studies} studies match</p>
+        <div class="cs-scroll" tabindex="0" role="region" aria-label="Matching studies">
+          <table class="grid grid--studies">
+            <thead><tr><th>Study</th><th>Phase</th><th>Population and design</th><th class="num">Subjects</th>{kinds.map((k) => <th class="mid">{k}</th>)}</tr></thead>
+            <tbody>
+              {found.map((s) => (
+                <tr class:list={{ shut: !s.open }}>
+                  <th scope="row">{s.id}<small>{s.status}</small></th><td>{s.phase}</td><td>{s.indication}<small>{s.design}</small></td><td class="num">{s.n}</td>
+                  {s.open ? has[s.id].map(() => <td class="mid"><span class="yes" role="img" aria-label="Available"></span></td>) : <td colspan={kinds.length} class="mid lock">Locked until unblinding</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </AppScreen>
+
+      <AppScreen id="build" step="Build the cohort" tab="Cohorts" crumb="Cohorts / New cohort" caption="This screen works. Switch rules on and off to see the cohort change.">
+        <p slot="does">She adds one rule at a time and watches how many subjects remain. A steep drop tells her which rule costs the most, before she commits to it.</p>
+        <p slot="behind">Open studies and consent for future research always come first, and nobody can switch them off. Every rule names the source of its data.</p>
+        <div class="builder" id="builder" data-counts={JSON.stringify(data.counts)}>
+          <div class="rules">
+            <div class="rule rule--fixed"><span class="rule__l">All subjects in open studies<small>{totals.openStudies} completed studies</small></span><span class="rule__b"><i style="width:100%"></i></span><b>{nf(totals.open)}</b></div>
+            <div class="rule rule--fixed"><span class="rule__l">Consent covers future research<small>Always on</small></span><span class="rule__b"><i style={`width:${(totals.consented / totals.open) * 100}%`}></i></span><b>{nf(totals.consented)}</b></div>
+            <div class="rule rule--fixed"><span class="rule__l">Metastatic NSCLC<small>Diagnosis and stage, fixed in this demo</small></span><span class="rule__b"><i style={`width:${(totals.base / totals.open) * 100}%`}></i></span><b>{nf(totals.base)}</b></div>
+            {rules.map((r, i) => (
+              <label class="rule" for={`rule-${i}`}>
+                <span class="rule__l"><input type="checkbox" id={`rule-${i}`} checked data-rule={i} /><span>{r.label}<small>{r.src}</small></span></span>
+                <span class="rule__b"><i style={`width:${(running[i] / totals.open) * 100}%`}></i></span><b>{nf(running[i])}</b>
+              </label>
+            ))}
+          </div>
+          <div class="total" aria-live="polite"><strong id="cohort-n">{cohort.n}</strong><span>subjects in the cohort</span><p id="cohort-msg">All rules are on. This is the cohort used in the next screens.</p></div>
+        </div>
+      </AppScreen>
+
+      <AppScreen id="check" step="Check the cohort before trusting it" tab="Cohorts" crumb="Cohorts / ctDNA response in NSCLC / Profile" caption="Difference is the standardised mean difference. Above 0.1 is worth a look.">
+        <p slot="does">She compares the two groups she plans to study: subjects whose ctDNA fell by half or more at week 6, and those whose did not.</p>
+        <p slot="behind">It measures how different the groups were at baseline and flags what could distort the answer. Here, high PD-L1 is more common in one group, so the analysis must adjust for it.</p>
+        <div class="two">
+          <div>
+            <h5>Baseline comparison</h5>
+            <table class="grid">
+              <thead><tr><th>At baseline</th><th class="num">ctDNA fell<small>{cohort.responders} subjects</small></th><th class="num">Did not<small>{cohort.others} subjects</small></th><th class="num">Difference</th></tr></thead>
+              <tbody>{cohort.balance.map((b) => <tr><th scope="row">{b.label}</th><td class="num">{b.a}</td><td class="num">{b.b}</td><td class="num"><span class:list={["smd", { flag: b.smd > 0.1 }]}>{b.smd.toFixed(2)}</span></td></tr>)}</tbody>
+            </table>
+            <p class="warn"><strong>PD-L1 is unbalanced.</strong> Adjust for it, or look at high and low PD-L1 separately.</p>
+          </div>
+          <div>
+            <h5>PD-L1 tumour score, % of cells</h5>
+            <div class="hist">{cohort.tpsBins.map((b) => <div><span>{b.label}</span><i style={`width:${(b.n / maxTps) * 78}%`}></i><b>{b.n}</b></div>)}</div>
+            <p class="app__note">{byStudy}.</p>
+          </div>
+        </div>
+      </AppScreen>
+
+      <AppScreen id="subject" step="Look at one person's journey" tab="Subjects" crumb={`Subjects / ${ex.id}`} caption="Response follows RECIST 1.1. Progression is called at week 44, when the sum grew from 36 to 52 mm.">
+        <p slot="does">Something looks odd in a group, so she opens one subject. Treatment, tumour size, ctDNA and response sit on a single timeline.</p>
+        <p slot="behind">It lines up records from separate systems by time since first dose. She sees a coded ID, not a name or a date of birth. Every point opens the record behind it.</p>
+        <ul class="facts"><li>{ex.female ? "Female" : "Male"}, {ex.age}</li><li>Metastatic NSCLC</li><li>PD-L1 {ex.tps}%</li><li>ECOG {ex.ecog}</li><li>PD-1 inhibitor + chemotherapy</li><li>Consent: future research</li></ul>
+        <div class="cs-scroll" tabindex="0" role="region" aria-label="Subject timeline">
+          <svg class="tl" viewBox={`0 0 ${VW} 330`} role="img" aria-label="Timeline: tumour size falls from 68 to 36 mm by week 20 and rises to 52 mm at week 44. ctDNA falls from 3.2% to 0.2% and starts rising at week 28.">
+            {visits.map((v) => <line x1={vx(v.w)} x2={vx(v.w)} y1="18" y2="292" stroke="#E6EAF6" />)}
+            <text x="0" y="62" class="b">Tumour size</text><text x="0" y="80">sum, mm</text>
+            <path d={line(yMm)} fill="none" stroke="#3D63D1" stroke-width="2.5" />
+            {visits.map((v) => <><circle cx={vx(v.w)} cy={yMm(v)} r="5" fill="#3D63D1" stroke="#fff" stroke-width="2" /><text x={vx(v.w)} y={yMm(v) - 11} text-anchor="middle">{v.mm}</text></>)}
+            <text x="0" y="176" class="b">ctDNA</text><text x="0" y="194">% of cell-free DNA</text>
+            <path d={line(yCt)} fill="none" stroke="#6B45B8" stroke-width="2.5" />
+            {visits.map((v) => <><circle cx={vx(v.w)} cy={yCt(v)} r="5" fill="#6B45B8" stroke="#fff" stroke-width="2" /><text x={vx(v.w)} y={yCt(v) - 11} text-anchor="middle">{v.ct}</text></>)}
+            <text x="0" y="257" class="b">Treatment</text><rect x={vx(0)} y="245" width={vx(44) - vx(0)} height="14" rx="3" fill="#84CEEB" />
+            <text x="0" y="287" class="b">Response</text>
+            {[["Partial response", 6, 40], ["Progression", 44, 44]].map(([t, a], i) => <text x={vx(a as number)} y="287" text-anchor={i ? "end" : "start"} class={i ? "pd" : "b"}>{t}</text>)}
+            {visits.map((v) => <text x={vx(v.w)} y="318" text-anchor="middle">{v.w ? v.w : "Week 0"}</text>)}
+          </svg>
+        </div>
+      </AppScreen>
+
+      <AppScreen id="images" step="Open the scans" tab="Subjects" crumb={`Subjects / ${ex.id} / Imaging`} caption="Schematic drawing, not a real scan.">
+        <p slot="does">She opens the baseline and week 6 scans side by side, with the reader's measurements drawn on top.</p>
+        <p slot="behind">The picture streams from the image archive only when asked for. Names, dates and other identifiers were removed from the headers and the image itself before it was indexed.</p>
+        <div class="scans">
+          {[{ t: "Baseline", a: 41, b: 27 }, { t: "Week 6", a: 28, b: 19 }].map((s) => (
+            <div class="scan">
+              <svg viewBox="0 0 400 300" role="img" aria-label={`${s.t}: lung lesion ${s.a} mm, lymph node ${s.b} mm`}>
+                <rect width="400" height="300" fill="#05070F" />
+                <ellipse cx="200" cy="152" rx="176" ry="124" fill="#5B6072" /><ellipse cx="200" cy="152" rx="164" ry="112" fill="#8A8FA0" />
+                <path d="M182 70C120 44 54 92 52 160c-1 52 34 82 74 80 40-2 52-34 54-70 2-34 14-68 2-100Z" fill="#12141F" />
+                <path d="M222 74c58-26 122 20 124 86 2 52-32 82-70 80-26-2-36-20-34-44 2-20-14-30-18-52-3-24-14-50-2-70Z" fill="#12141F" />
+                <g stroke="#3A3F52" stroke-width="2" fill="none"><path d="M176 140c-26 4-52-8-78 8M172 160c-20 14-34 40-60 46M236 130c26-4 44-18 72-12M244 150c24 8 44 28 64 52" /></g>
+                <ellipse cx="216" cy="160" rx="34" ry="40" fill="#A6ABB9" /><circle cx="200" cy="224" r="22" fill="#D8DBE3" /><circle cx="200" cy="224" r="8" fill="#6A6F80" /><circle cx="196" cy="108" r="13" fill="#B7BBC7" />
+                <ellipse cx="112" cy="118" rx={s.a * 0.62} ry={s.a * 0.52} fill="#A9AEBD" /><ellipse cx="176" cy="132" rx={s.b * 0.5} ry={s.b * 0.6} fill="#C0C4CF" />
+                <g stroke="#84CEEB" stroke-width="2.5"><path d={`M${112 - s.a * 0.62} 118H${112 + s.a * 0.62}`} /><path d={`M${176 - s.b * 0.5} 132H${176 + s.b * 0.5}`} /></g>
+                <g fill="#fff" font-size="17" font-weight="600"><text x="14" y="28">{s.t}</text><text x="386" y="28" text-anchor="end">Sum {s.a + s.b} mm</text></g>
+              </svg>
+              <p><span>Right upper lobe <b>{s.a} mm</b></span><span>Lymph node <b>{s.b} mm</b></span></p>
+            </div>
+          ))}
+        </div>
+      </AppScreen>
+
+      <AppScreen id="samples" step="See what is left in the freezer" tab="Samples" crumb="Samples / Availability for: ctDNA response in NSCLC" caption="Availability is refreshed from the LIMS. The sample manager makes the final decision.">
+        <p slot="does">She wants to run a new assay on the same people. She asks which subjects still have enough plasma and tissue, then sends one request.</p>
+        <p slot="behind">Each tube is linked to its parent draw, visit and subject. Volumes come from the LIMS. The request carries the consent check with it, so nobody repeats it.</p>
+        <div class="two">
+          <div>
+            <h5>Cohort of {cohort.n} subjects</h5>
+            <div class="avail">
+              {[["Plasma, 1 mL or more", samples.plasmaOk], ["Tissue, 2 slides or more", samples.slidesOk], ["Both", samples.both]].map(([l, n]) => <div><span>{l}</span><i><em style={`width:${((n as number) / cohort.n) * 100}%`}></em></i><b>{n}</b></div>)}
+            </div>
+            <p class="btn">Request samples for {samples.both} subjects</p>
+          </div>
+          <div>
+            <h5>Sample history, {ex.id}</h5>
+            <ul class="tree">
+              <li><b>Blood draw, baseline</b><ul><li>Plasma tube 1 <span>1.2 mL left, −80 °C</span></li><li>Plasma tube 2 <span>1.0 mL left, −80 °C</span></li><li>Plasma tube 3 <span>Used for ctDNA assay</span></li></ul></li>
+              <li><b>Tumour biopsy, baseline</b><ul><li>Tissue block <span>{ex.slides} slides left</span></li><li>Stained slide <span>Used for PD-L1, {ex.tps}%</span></li></ul></li>
+            </ul>
+          </div>
+        </div>
+      </AppScreen>
+
+      <AppScreen id="analyse" step="Run the analysis" tab="Analyses" crumb="Analyses / Survival / ctDNA response in NSCLC" caption="Synthetic result. It shows how the screen works and says nothing about real patients or medicines.">
+        <p slot="does">She picks survival analysis, the two groups and what to adjust for. The cut point, a fall of half or more, was fixed before she saw any outcome.</p>
+        <p slot="behind">It starts the clock at week 6 for everyone. Counting from the first dose would favour patients who lived long enough to be tested, a known bias. It labels the result exploratory.</p>
+        <div class="an">
+          <dl class="an__set">
+            <dt>Outcome</dt><dd>Progression-free survival</dd>
+            <dt>Clock starts</dt><dd>Week 6 blood draw</dd>
+            <dt>Groups</dt><dd>ctDNA fall of 50% or more, vs less</dd>
+            <dt>Adjusted for</dt><dd>PD-L1 of 50% or higher, ECOG</dd>
+            <dt>Stratified by</dt><dd>Study</dd>
+          </dl>
+          <div>
+            <SurvivalPlot />
+            <dl class="hr">
+              <div><dt>Hazard ratio, adjusted</dt><dd>{km.adjusted.hr.toFixed(2)}</dd><dd class="ci">95% CI {km.adjusted.lo.toFixed(2)} to {km.adjusted.hi.toFixed(2)}</dd></div>
+              <div><dt>Before adjusting</dt><dd>{km.crude.hr.toFixed(2)}</dd><dd class="ci">95% CI {km.crude.lo.toFixed(2)} to {km.crude.hi.toFixed(2)}</dd></div>
+              <div><dt>Progressed or died</dt><dd>{km.a.events + km.b.events}</dd><dd class="ci">of {cohort.n} subjects</dd></div>
+            </dl>
+            <p class="warn"><strong>Exploratory.</strong> Subjects were not randomised by ctDNA response, so this shows an association, not a cause. Confirm it in a separate study.</p>
+          </div>
+        </div>
+      </AppScreen>
+
+      <AppScreen id="save" step="Save it so someone else can repeat it" tab="Analyses" crumb="Analyses / Survival / ctDNA response in NSCLC / Record" caption="Rerunning the record on the same data version gives the same numbers.">
+        <p slot="does">She saves the analysis and asks a biostatistician to review it. The link opens the full record, not a picture of a chart.</p>
+        <p slot="behind">It stores the rule, the data version, the method version and who did what. An export is logged and holds coded IDs only.</p>
+        <div class="two">
+          <dl class="rec">
+            <dt>Cohort</dt><dd>ctDNA response in NSCLC, version 2, {cohort.n} subjects</dd>
+            <dt>Data version</dt><dd>Release 2026-12, {totals.openStudies} studies</dd>
+            <dt>Method</dt><dd>Survival with landmark, version 1.3, verified</dd>
+            <dt>Purpose</dt><dd>Exploratory research</dd>
+            <dt>Status</dt><dd>With biostatistics for review</dd>
+          </dl>
+          <div>
+            <h5>History</h5>
+            <ol class="log">
+              <li>Cohort saved as version 1</li><li>Rule added: ctDNA at baseline and week 6</li><li>Cohort saved as version 2</li><li>Survival analysis run</li><li>Review requested</li>
+            </ol>
+            <p class="btn">Export figure, table and methods text</p>
+          </div>
+        </div>
+      </AppScreen>
+    </div>
+  </section>
+
+  <section class="cs-band" id="access">
+    <div class="cs-wrap">
+      <h2>Who sees what.</h2>
+      <p class="cs-lead">One platform does not mean everyone sees everything. Access follows the job, and the study owner approves it.</p>
+      <table class="cs-table cs-table--stack">
+        <thead><tr><th>Role</th><th>Can see</th><th>Can do</th><th>Cannot see</th></tr></thead>
+        <tbody>{roles.map((r) => <tr><th scope="row">{r.role}</th><td data-l="Can see">{r.sees}</td><td data-l="Can do">{r.does}</td><td data-l="Cannot see">{r.not}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="success">
+    <div class="cs-wrap">
+      <h2>How we would know it worked.</h2>
+      <p class="cs-lead">We don't promise a percentage before seeing your data. We agree the measures in the planning phase, record where you start, and report against that.</p>
+      <table class="cs-table cs-table--stack">
+        <thead><tr><th>Measure</th><th>How it is taken</th></tr></thead>
+        <tbody>{measures.map((m) => <tr><th scope="row">{m.what}</th><td data-l="How">{m.how}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+</CaseStudyLayout>
+
+<script>
+  // Cohort builder: counts for all 64 rule combinations are calculated at build time.
+  const el = document.getElementById("builder");
+  if (el) {
+    const counts: number[] = JSON.parse(el.dataset.counts!);
+    const boxes = [...el.querySelectorAll<HTMLInputElement>("[data-rule]")];
+    const all = Number(el.querySelector(".rule--fixed b")!.textContent!.replace(/\D/g, ""));
+    const n = document.getElementById("cohort-n")!, msg = document.getElementById("cohort-msg")!;
+    const update = () => {
+      let mask = 0;
+      boxes.forEach((b, i) => {
+        if (b.checked) mask |= 1 << i;
+        const row = b.closest<HTMLElement>(".rule")!;
+        row.classList.toggle("off", !b.checked);
+        row.querySelector<HTMLElement>(".rule__b i")!.style.width = `${(counts[mask] / all) * 100}%`;
+        row.querySelector("b")!.textContent = b.checked ? counts[mask].toLocaleString("en-GB") : "Off";
+      });
+      const off = boxes.filter((b) => !b.checked).length;
+      n.textContent = counts[mask].toLocaleString("en-GB");
+      msg.textContent = off
+        ? `${off} ${off === 1 ? "rule is" : "rules are"} off, which adds ${counts[mask] - counts[63]} subjects.`
+        : "All rules are on. This is the cohort used in the next screens.";
+    };
+    boxes.forEach((b) => b.addEventListener("change", update));
+    update();
+  }
+</script>

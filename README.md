@@ -45,6 +45,8 @@ public/
 ## Common tasks
 
 - **Add a blog post**: copy a file in `src/content/blog/`, change the front matter (`title`, `slug`, `date`, `category`, `description`, `summary`, optional `faq`), write Markdown. Set `draft: true` to hide it from production. Set `featured: true` on up to three posts to choose the home page cards.
+- **Add a case study**: add an entry to `src/data/case-studies.ts` and a page at `src/pages/case-studies/<slug>.astro` that uses `CaseStudyLayout`. The `notice` field must say what is real and what is illustrative.
+- **Change the synthetic data in the clinical case study**: edit `scripts/build-case-study-data.mjs`, then run `npm run case-study-data`.
 - **Change contact details**: edit `src/site.config.ts`.
 - **Contact form**: set `PUBLIC_FORM_ENDPOINT` (see `.env.example`) to a form service URL (Formspree, Netlify Forms, or a serverless function). Without it the form opens the visitor's mail app.
 - **Add a tool logo**: add the Iconify name to `scripts/build-tool-icons.mjs`, run `npm run icons`, and reference `/tools/<name>.svg` in `src/components/Tools.astro`.

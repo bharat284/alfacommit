@@ -1,0 +1,25 @@
+---
+// One step of the app walkthrough: what the scientist does, what happens behind, and the screen itself.
+interface Props { id: string; step: string; tab: "Studies" | "Cohorts" | "Subjects" | "Samples" | "Analyses"; crumb: string; caption: string }
+const { id, step, tab, crumb, caption } = Astro.props;
+const tabs = ["Studies", "Cohorts", "Subjects", "Samples", "Analyses"];
+---
+<article class="wk" id={id}>
+  <h3>{step}</h3>
+  <div class="wk__text">
+    <div><h4>What the scientist does</h4><slot name="does" /></div>
+    <div><h4>What the platform does</h4><slot name="behind" /></div>
+  </div>
+  <figure class="app">
+    <div class="app__bar">
+      <b>Cohort Workbench</b>
+      <div class="app__tabs">{tabs.map((t) => <span class:list={{ on: t === tab }}>{t}</span>)}</div>
+      <span class="app__user">Bioscientist, oncology</span>
+    </div>
+    <div class="app__body">
+      <p class="app__crumb">{crumb}</p>
+      <slot />
+    </div>
+    <figcaption>{caption}</figcaption>
+  </figure>
+</article>
