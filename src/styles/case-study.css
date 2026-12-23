@@ -49,8 +49,9 @@
 .cs-cta__links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 26px; border-radius: 8px; background: #3D63D1; color: #fff; font-weight: 700; text-decoration: none; }
 .cs-cta__links a.ghost { background: transparent; border: 1px solid rgba(255,255,255,.6); }
 
-.cs-cards { display: grid; gap: 21px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.cs-cards { display: grid; gap: 21px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 .cs-card { background: #fff; border: 1px solid var(--ac-line); border-radius: 13px; padding: 34px; display: flex; flex-direction: column; gap: 13px; text-decoration: none; color: var(--ac-navy); max-width: 640px; }
+.cs-card__img { width: 100%; height: auto; border-radius: 8px; }
 .cs-card__k { font-size: 14px; font-weight: 700; color: #6B45B8; }
 .cs-card__t { font-family: "Manrope Variable", Manrope, sans-serif; font-weight: 800; letter-spacing: -.02em; font-size: 26px; line-height: 1.25; }
 .cs-card__s { color: var(--ac-muted); line-height: 1.6; }

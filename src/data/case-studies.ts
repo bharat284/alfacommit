@@ -13,6 +13,8 @@ export interface CaseStudy {
   notice: string;
   /** ISO date. */
   updated: string;
+  /** Optional picture for the card on the index page, in public/. */
+  image?: { src: string; width: number; height: number; alt: string };
 }
 
 export const caseStudies: CaseStudy[] = [
@@ -29,12 +31,13 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "clinical-trials-report",
     domain: "Pharma and clinical",
-    type: "Sample report",
+    type: "In-house project",
     title: "66,695 clinical trials in one Power BI report.",
     lead: "What is being tested, where, by whom and how often it stops early. Built on the public ClinicalTrials.gov registry.",
-    summary: "A sample Power BI report on Phase 1 to 4 clinical trials since 2021: therapy areas, countries, sponsors, completion and a page on India.",
-    notice: "This is a web version of our Power BI report, redrawn from the same data. Registry data as of 22 December 2026.",
-    updated: "2026-12-22",
+    summary: "An in-house Power BI report on Phase 1 to 4 clinical trials since 2021: therapy areas, countries, sponsors, completion and a page on India.",
+    notice: "This is our own project, not client work. The report and mock-ups on this page are a web version of the Power BI design, with real registry data as of 22 December 2026.",
+    updated: "2026-12-23",
+    image: { src: "/case-studies/clinical-trials/devices.webp", width: 1600, height: 1000, alt: "Mock-up of the clinical trials report on a laptop and a phone" },
   },
 ];
 

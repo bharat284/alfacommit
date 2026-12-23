@@ -11,6 +11,7 @@ import "../../styles/case-study.css";
     <div class="cs-wrap cs-cards">
       {caseStudies.map((c) => (
         <a class="cs-card" href={`/case-studies/${c.slug}/`}>
+          {c.image && <img class="cs-card__img" src={c.image.src} width={c.image.width} height={c.image.height} alt={c.image.alt} loading="lazy" />}
           <span class="cs-card__k">{c.domain}</span>
           <span class="cs-card__t">{c.title}</span>
           <span class="cs-card__s">{c.summary}</span>

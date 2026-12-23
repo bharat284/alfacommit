@@ -66,3 +66,10 @@
 }
 
 #built .cs-table--stack td::before { content: none; }
+
+.ct-mocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 21px; }
+.ct-mocks figure { margin: 0; }
+.ct-mocks figure:first-child { grid-column: 1 / -1; }
+.ct-mocks img { display: block; width: 100%; height: auto; border-radius: 13px; }
+.ct-mocks figcaption { margin-top: 8px; font-size: 15px; color: #C9D0EA; }
+@media (max-width: 760px) { .ct-mocks { grid-template-columns: minmax(0, 1fr); } }

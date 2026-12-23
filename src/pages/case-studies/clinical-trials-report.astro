@@ -12,7 +12,12 @@ const findings = [
   { v: `${Math.round(all.rate!)}%`, t: "of trials that have ended were terminated or withdrawn. The rest were completed." },
   { v: nf(all.india.cities[hyd][1] as number), t: `trials list a site in Hyderabad, second in India after New Delhi.` },
 ];
-const sections = [{ id: "report", label: "The report" }, { id: "built", label: "How it is built" }, { id: "limits", label: "Reading the numbers" }, { id: "sources", label: "Sources" }];
+const sections = [{ id: "report", label: "The report" }, { id: "mockups", label: "Mock-ups" }, { id: "built", label: "How it is built" }, { id: "limits", label: "Reading the numbers" }, { id: "sources", label: "Sources" }];
+const mocks = [
+  { file: "devices", alt: "Mock-up of the overview page on a laptop, with the India page on a phone", text: "Overview on a laptop, India on a phone" },
+  { file: "completion", alt: "Mock-up of the completion page on a laptop", text: "Completion: how often Phase 2 trials stop, and why" },
+  { file: "india", alt: "Mock-up of the India page on a laptop", text: "India: top cities, therapy areas and sponsors" },
+];
 const tabs = ["Overview", "Therapy areas", "Countries", "Sponsors", "Completion", "India"];
 ---
 <CaseStudyLayout
@@ -46,13 +51,23 @@ const tabs = ["Overview", "Therapy areas", "Countries", "Sponsors", "Completion"
     </div>
   </section>
 
+  <section class="cs-band cs-band--dark" id="mockups">
+    <div class="cs-wrap">
+      <h2>On a laptop, on a phone</h2>
+      <p class="cs-lead">Mock-ups of the report. The screens show real registry data.</p>
+      <div class="ct-mocks">
+        {mocks.map((m) => <figure><img src={`/case-studies/clinical-trials/${m.file}.webp`} width="1600" height="1000" alt={m.alt} loading="lazy" /><figcaption>{m.text}</figcaption></figure>)}
+      </div>
+    </div>
+  </section>
+
   <section class="cs-band cs-band--white" id="built">
     <div class="cs-wrap">
       <h2>How it is built</h2>
       <table class="cs-table cs-table--stack" style="margin-top: 34px">
         <thead><tr><th>Step</th><th>What happens</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Load</th><td>Power BI reads the ClinicalTrials.gov API directly. Pressing Refresh brings in the latest records.</td></tr>
+          <tr><th scope="row">Load</th><td>The Power BI file is set up to read the ClinicalTrials.gov API directly, so a refresh brings in the latest records.</td></tr>
           <tr><th scope="row">Clean</th><td>City spellings are merged (Bangalore and Bengaluru), dates are aligned, and free-text stop reasons are grouped.</td></tr>
           <tr><th scope="row">Model</th><td>Studies link to countries, conditions, therapy areas and treatments, so one filter changes every chart.</td></tr>
           <tr><th scope="row">Use</th><td>The Power BI file adds filters for year, therapy area and sponsor type, and a study finder that links to each registry record.</td></tr>
