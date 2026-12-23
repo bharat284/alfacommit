@@ -1,0 +1,20 @@
+---
+import { company } from "../data/company";
+import { site } from "../site.config";
+import "../styles/page.css";
+---
+<section class="pg" id="about">
+  <div class="band first">
+    <div class="wrap golden">
+      <div>
+        <p class="kicker">About {site.name}</p>
+        <h2 style="margin: 13px 0 21px">{company.heading}</h2>
+        <p class="big">{company.intro}</p>
+      </div>
+      <div>
+        <p style="color: #4A5375">{company.coCreate}</p>
+        <a class="inline-link" href="/about/">Meet {site.name} →</a>
+      </div>
+    </div>
+  </div>
+</section>

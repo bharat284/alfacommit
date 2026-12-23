@@ -1,0 +1,22 @@
+---
+import { engagementModels } from "../data/engagement";
+import "../styles/page.css";
+---
+<section class="pg" id="engage">
+  <div class="band">
+    <div class="wrap">
+      <p class="kicker">Ways to engage</p>
+      <h2 style="margin-top: 13px">Pick the model that fits the work.</h2>
+      <div class="grid3">
+        {engagementModels.map((m) => (
+          <a class="tile white" href={`/engagement-models/#${m.id}`}>
+            <h3>{m.name}</h3>
+            <p>{m.short}</p>
+            <p><strong>Best when:</strong> {m.bestFor}</p>
+            <span class="go">How it works and how it's priced →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,4 +1,7 @@
+import type { ModelId } from "./engagement";
+
 // Specialist services shown on the home page and at /services/<slug>/.
+// The core services (Build, Operations, Consulting) are in services.ts and use the same shape.
 export interface SpecialistService {
   slug: string;
   eyebrow: string;
@@ -16,6 +19,18 @@ export interface SpecialistService {
   faq: { q: string; a: string }[];
   /** Blog posts whose tags or keywords contain one of these words are linked from the page. */
   relatedTerms: string[];
+  /** One line for the card on /services/: the situation in which a visitor needs this service. */
+  need: string;
+  /** Engagement models that usually fit, best fit first. */
+  models: ModelId[];
+  /** Slugs of other services to link to. */
+  related: string[];
+  /** Slugs of case studies that show this kind of work. */
+  caseStudies: string[];
+  /** Heading above `standards`. */
+  standardsTitle: string;
+  /** Text of the closing call to action. */
+  ctaText: string;
 }
 
 export const specialistServices: SpecialistService[] = [
@@ -85,6 +100,12 @@ export const specialistServices: SpecialistService[] = [
       },
     ],
     relatedTerms: ["validation", "gxp", "csv", "csa", "gamp"],
+    need: "A GxP system must be proven fit for use, without months of paperwork.",
+    models: ["fixed-scope", "managed-service"],
+    related: ["testing-as-a-service", "data-ai-consulting"],
+    caseStudies: ["clinical-data-platform"],
+    standardsTitle: "Standards we work to",
+    ctaText: "Tell us about the system and your timeline. We reply with a short, risk-based plan.",
   },
   {
     slug: "testing-as-a-service",
@@ -148,5 +169,11 @@ export const specialistServices: SpecialistService[] = [
       },
     ],
     relatedTerms: ["testing", "test automation", "qa"],
+    need: "Releases wait for manual testing, or wrong numbers reach your users.",
+    models: ["managed-service", "dedicated-team", "fixed-scope"],
+    related: ["gxp-computer-system-validation", "application-development"],
+    caseStudies: [],
+    standardsTitle: "Standards we work to",
+    ctaText: "Tell us about the system and your timeline. We reply with a short, risk-based plan.",
   },
 ];
