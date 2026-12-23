@@ -5,7 +5,7 @@ const formInbox = "prapatti284@gmail.com";
 
 export const site = {
   name: "AlfaCommit",
-  url: "https://alfacommit.com", // GUESS: domain planned, not yet registered
+  url: "https://alfacommit.com",
   tagline: "Build. Run. Scale.",
   description:
     "AlfaCommit designs, builds, runs and modernizes data products and applications for pharma, clinical, finance, trading and education.",
