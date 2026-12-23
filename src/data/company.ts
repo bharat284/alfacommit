@@ -27,18 +27,18 @@ export const roles: { name: string; text: string }[] = [
 
 export const experienceDomains = ["Pharmaceutical", "Finance", "Education", "Search engines", "Design and build", "Sports"];
 
-/** Team profiles: name and specialty only. List only people who have agreed. `photo` is a path in public/; without it, initials are shown. */
+/** Team profiles: name and specialty only. List only people who have agreed. `photo` is a path in public/ (the Gaja mascot, one pose per role); without it, initials are shown. */
 export interface Leader { name: string; role: string; bio?: string; photo?: string; linkedin?: string }
 export const leaders: Leader[] = [
-  { name: "Bharat Das", role: "Founder" },
-  { name: "Srinivas Kadakanchi", role: "Architect" },
-  { name: "Velpula Achyuth Yadav", role: "UI/UX designer and product planner" },
-  { name: "Heena Jain", role: "Mobile app development specialist" },
-  { name: "Gaurav Chouhan", role: "Full stack developer" },
-  { name: "Abhishek Das", role: "Data engineer" },
-  { name: "Vidhya Lahari", role: "Data analyst" },
-  { name: "Biswajit Jayasingh", role: "Testing and validation specialist" },
-  { name: "Raseswari Pati", role: "ServiceNow consultant" },
+  { name: "Bharat Das", role: "Founder", photo: "/team/gaja-role-founder.svg" },
+  { name: "Srinivas Kadakanchi", role: "Architect", photo: "/team/gaja-role-architect.svg" },
+  { name: "Velpula Achyuth Yadav", role: "UI/UX designer and product planner", photo: "/team/gaja-role-uiux.svg" },
+  { name: "Heena Jain", role: "Mobile app development specialist", photo: "/team/gaja-role-mobile.svg" },
+  { name: "Gaurav Chouhan", role: "Full stack developer", photo: "/team/gaja-role-fullstack.svg" },
+  { name: "Abhishek Das", role: "Data engineer", photo: "/team/gaja-role-dataengineer.svg" },
+  { name: "Vidhya Lahari", role: "Data analyst", photo: "/team/gaja-role-dataanalyst.svg" },
+  { name: "Biswajit Jayasingh", role: "Testing and validation specialist", photo: "/team/gaja-role-testing.svg" },
+  { name: "Raseswari Pati", role: "ServiceNow consultant", photo: "/team/gaja-role-servicenow.svg" },
 ];
 
 /** Approved client quotes only. The section appears when the first quote is added. */

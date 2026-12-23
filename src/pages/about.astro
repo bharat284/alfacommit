@@ -40,11 +40,11 @@ const aboutLd = {
       <section class="band" id="leadership">
         <div class="wrap">
           <h2>Who you will work with</h2>
-          <div class="grid3">
+          <div class="grid3 people">
             {leaders.map((l) => (
               <div class="tile white person">
                 {l.photo
-                  ? <img src={l.photo} width="96" height="96" alt={l.name} loading="lazy" />
+                  ? <img src={l.photo} width="160" height="160" alt="" loading="lazy" />
                   : <span class="initials" aria-hidden="true">{l.name.split(" ").map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("")}</span>}
                 <h3>{l.name}</h3>
                 <p><strong>{l.role}</strong></p>
