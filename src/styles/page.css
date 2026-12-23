@@ -59,6 +59,7 @@
   .cmp td { color: #4A5375; width: 27%; }
   .person { display: flex; flex-direction: column; gap: 8px; }
   .person img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+  .initials { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #16246A; color: #fff; font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; font-size: 24px; margin-bottom: 5px; }
   blockquote { margin: 0; }
   @media (max-width: 760px) {
     .golden { grid-template-columns: minmax(0, 1fr); }
