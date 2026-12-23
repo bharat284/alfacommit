@@ -27,9 +27,19 @@ export const roles: { name: string; text: string }[] = [
 
 export const experienceDomains = ["Pharmaceutical", "Finance", "Education", "Search engines", "Design and build", "Sports"];
 
-/** Leadership profiles. The section appears when the first person is added. `photo` is a path in public/. */
+/** Team profiles: name and specialty only. List only people who have agreed. `photo` is a path in public/; without it, initials are shown. */
 export interface Leader { name: string; role: string; bio?: string; photo?: string; linkedin?: string }
-export const leaders: Leader[] = [];
+export const leaders: Leader[] = [
+  { name: "Bharat Das", role: "Founder" },
+  { name: "Srinivas Kadakanchi", role: "Architect" },
+  { name: "Velpula Achyuth Yadav", role: "UI/UX designer and product planner" },
+  { name: "Heena Jain", role: "Mobile app development specialist" },
+  { name: "Gaurav Chouhan", role: "Full stack developer" },
+  { name: "Abhishek Das", role: "Data engineer" },
+  { name: "Vidhya Lahari", role: "Data analyst" },
+  { name: "Biswajit Jayasingh", role: "Testing and validation specialist" },
+  { name: "Raseswari Pati", role: "ServiceNow consultant" },
+];
 
 /** Approved client quotes only. The section appears when the first quote is added. */
 export interface Testimonial { quote: string; name: string; role: string; company?: string }
