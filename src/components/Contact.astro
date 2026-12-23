@@ -1,6 +1,6 @@
 ---
 import { site } from "../site.config";
-const formAction = site.formEndpoint || `mailto:${site.email}`;
+const formAction = site.formEndpoint || (site.email ? `mailto:${site.email}` : "");
 ---
 <section id="contact" style="padding: 89px 0; position: relative"><div style=" position: relative;max-width: 1232px; margin: 0 auto; padding: 0 34px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 55px">
 <div style="flex: 1 1 300px; min-width: 0">
@@ -8,10 +8,11 @@ const formAction = site.formEndpoint || `mailto:${site.email}`;
 <h2 style="font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; letter-spacing: -.02em; font-size: clamp(30px, 3.6vw, 42px); line-height: 1.15; margin: 0">Let’s make your data work harder.</h2>
 <p style="font-size: 20px; line-height: 1.618; color: #3A4466; margin: 21px 0 34px">Tell us what you want to build, improve or keep running. We reply within {site.responseTime} with a short plan.</p>
 <div style="display: flex; flex-direction: column; gap: 13px; font-size: 16px">
-<p style="margin: 0"><strong>Email</strong><br>{site.email}</p>
-<p style="margin: 0"><strong>Phone</strong><br>{site.phone}</p>
+{site.email && <p style="margin: 0"><strong>Email</strong><br><a href={`mailto:${site.email}`}>{site.email}</a></p>}
+<p style="margin: 0"><strong>Phone / WhatsApp</strong><br><a href={site.phoneHref}>{site.phone}</a></p>
 <p style="margin: 0"><strong>Office</strong><br>{site.city}</p></div>
 </div>
+{formAction ? (
 <form action={formAction} method="POST" style="flex: 1.618 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #C1C8E4; border-radius: 13px; overflow: hidden">
 
 <div style="padding: 34px; display: flex; flex-direction: column; gap: 21px">
@@ -22,4 +23,7 @@ const formAction = site.formEndpoint || `mailto:${site.email}`;
 <div style="display: flex; flex-direction: column; gap: 8px"><label for="c-msg" style="font-size: 13px; font-weight: 700; letter-spacing: .04em">What should we know?</label>
 <textarea id="c-msg" name="message" rows="5" style="font: inherit; font-size: 16px; padding: 13px; border: 1px solid #8C95B8; border-radius: 8px; resize: vertical; color: #1B2340"></textarea></div>
 <button type="submit" style="align-self: flex-start; font: inherit; font-weight: 700; font-size: 16px; background: #3D63D1; color: #FFFFFF; border: 0; border-radius: 8px; padding: 16px 34px; cursor: pointer; min-height: 44px">Send message</button>
-</div></form></div></section>
+</div></form>
+) : (
+<div style="flex: 1.618 1 480px; min-width: 0; box-sizing: border-box; background: linear-gradient(120deg, #0E1326 0%, #16246A 60%, #2A2470 100%); color: #FFFFFF; border-radius: 13px; padding: 34px; display: flex; flex-direction: column; gap: 21px; justify-content: center"><h3 style="margin: 0; font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; letter-spacing: -.02em; font-size: 26px; line-height: 1.25">Call us for a free discovery call</h3><p style="margin: 0; font-size: 16px; line-height: 1.618; color: #C9D0EA">Tell us about the system, the data and your timeline. We will follow up within {site.responseTime} with a short plan.</p><div style="display: flex; flex-wrap: wrap; gap: 13px"><a href={site.phoneHref} style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 26px; border-radius: 8px; background: #3D63D1; color: #FFFFFF; font-weight: 700; text-decoration: none">Call {site.phone}</a><a href={`https://wa.me/${site.phoneHref.replace(/\D/g, "")}`} style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 26px; border-radius: 8px; border: 1px solid rgba(255,255,255,.6); color: #FFFFFF; font-weight: 700; text-decoration: none">Message on WhatsApp</a></div></div>
+)}</div></section>
