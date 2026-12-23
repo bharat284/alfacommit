@@ -26,6 +26,16 @@ export const caseStudies: CaseStudy[] = [
     notice: "This is a solution blueprint, not a client story. The sponsor is invented, and every study, subject and result on the screens is synthetic. Timings are planning assumptions.",
     updated: "2026-12-22",
   },
+  {
+    slug: "clinical-trials-report",
+    domain: "Pharma and clinical",
+    type: "Sample report",
+    title: "66,695 clinical trials in one Power BI report.",
+    lead: "What is being tested, where, by whom and how often it stops early. Built on the public ClinicalTrials.gov registry.",
+    summary: "A sample Power BI report on Phase 1 to 4 clinical trials since 2021: therapy areas, countries, sponsors, completion and a page on India.",
+    notice: "This is a web version of our Power BI report, redrawn from the same data. Registry data as of 22 December 2026.",
+    updated: "2026-12-22",
+  },
 ];
 
 /** A public source cited on a case study page. */

@@ -1,0 +1,68 @@
+/* Web version of the clinical trials Power BI report.
+   One blue for counts, violet for stopped studies, matching the Research charts. */
+.ct-find { list-style: none; margin: 0 0 34px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 21px 34px; }
+.ct-find li { border-top: 2px solid #3D63D1; padding-top: 13px; }
+.ct-find b { display: block; font: 800 42px/1.1 "Manrope Variable", Manrope, sans-serif; letter-spacing: -.02em; }
+.ct-find span { color: var(--ac-muted); }
+
+.ct { background: var(--ac-mist); border: 1px solid var(--ac-lavender); border-radius: 13px; overflow: hidden; }
+.ct-head { background: #1B2340; color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 21px; padding: 8px 13px 8px 21px; }
+.ct-logo { display: inline-flex; align-items: center; gap: 10px; font: 700 17px "Manrope Variable", Manrope, sans-serif; }
+.ct-tabs { position: relative; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.ct-tabs button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: none; color: #E6EBFF; font: 600 15px "Inter Variable", Inter, sans-serif; cursor: pointer; }
+.ct-tabs button:hover { background: #33406F; }
+.ct-tabs button[aria-selected="true"] { background: #3D63D1; color: #fff; }
+.ct-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; padding: 13px 21px; background: #fff; border-bottom: 1px solid var(--ac-line); font-size: 15px; }
+.ct-filter label { font-weight: 600; }
+.ct-filter select { min-height: 44px; padding: 0 13px; border: 1px solid #AEB6D6; border-radius: 8px; background: #fff; color: var(--ac-navy); font: 16px "Inter Variable", Inter, sans-serif; }
+.ct-filter span { margin-left: auto; color: var(--ac-muted); font-variant-numeric: tabular-nums; }
+.ct-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 13px; }
+.ct-foot { margin: 0; padding: 0 21px 13px; font-size: 13px; line-height: 1.5; color: var(--ac-muted); }
+
+.ct-kpis { grid-column: 1 / -1; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 13px; }
+.ct-kpis div { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--ac-line); border-radius: 8px; padding: 13px 16px; }
+.ct-kpis dd { margin: 0; font: 800 26px/1.2 "Manrope Variable", Manrope, sans-serif; }
+.ct-kpis dt { order: 1; font-size: 14px; line-height: 1.4; color: var(--ac-muted); }
+.ct-card { background: #fff; border: 1px solid var(--ac-line); border-radius: 8px; padding: 16px; min-width: 0; display: flex; flex-direction: column; }
+.ct-card.is-wide { grid-column: 1 / -1; }
+.ct .ct-card h3 { font-size: 17px; letter-spacing: -.01em; }
+.ct-card > p { margin: 3px 0 0; font-size: 14px; line-height: 1.45; color: var(--ac-muted); }
+
+.ct-bars, .ct-cols { list-style: none; padding: 0; margin: 13px 0 0; font-size: 14px; }
+.ct-bars li { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 30px; padding: 2px 0; line-height: 1.3; }
+.ct-bars b { display: block; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; background: #3D63D1; }
+.ct-bars.is-violet b { background: #6B45B8; }
+.ct-bars em, .ct-cols em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ct-cols { display: flex; gap: 8px; margin-top: auto; padding-top: 13px; }
+.ct-cols li { flex: 1 1 0; min-width: 0; text-align: center; }
+.ct-cols i { display: flex; align-items: flex-end; justify-content: center; height: 144px; border-bottom: 1px solid #AEB6D6; }
+.ct-cols b { width: min(44px, 72%); border-radius: 4px 4px 0 0; background: #3D63D1; }
+.ct-cols.has-on b { background: #A9BCEE; }
+.ct-cols.has-on .is-on b { background: #3D63D1; }
+.ct-cols em { display: block; font-size: 13px; }
+.ct-cols span { display: block; margin-top: 5px; font-size: 13px; line-height: 1.25; color: var(--ac-muted); }
+.ct-bars li:hover b, .ct-cols li:hover b { filter: brightness(1.12); }
+.ct-none { padding: 13px 0; }
+
+.ct-matrix { width: 100%; margin-top: 13px; border-collapse: separate; border-spacing: 2px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ct-matrix th { font-weight: 600; text-align: right; padding: 6px 8px; white-space: nowrap; }
+.ct-matrix th:first-child { text-align: left; white-space: normal; min-width: 116px; padding-left: 0; font-weight: 500; line-height: 1.3; }
+.ct-matrix td { text-align: right; padding: 6px 8px; }
+.ct-matrix td.is-on { box-shadow: inset 0 0 0 2px #1B2340; }
+
+.ct-tip { position: fixed; z-index: 50; pointer-events: none; opacity: 0; background: #0E1326; color: #fff; font-size: 14px; line-height: 1.4; padding: 6px 10px; border-radius: 6px; max-width: 280px; }
+.ct-tip.is-on { opacity: 1; }
+
+@media (max-width: 760px) {
+  .ct-body { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 8px; }
+  .ct-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ct-head { padding: 13px 8px 8px; }
+  .ct-logo { padding-left: 8px; }
+  .ct-filter { padding: 8px 13px; gap: 8px; font-size: 14px; }
+  .ct-filter select { padding: 0 8px; }
+  .ct-card { padding: 13px; }
+  .ct-cols { gap: 3px; }
+  .ct-cols em, .ct-cols span { font-size: 12px; }
+}
+
+#built .cs-table--stack td::before { content: none; }

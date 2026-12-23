@@ -1,0 +1,164 @@
+---
+import CaseStudyLayout from "../../components/case-study/CaseStudyLayout.astro";
+import data from "../../data/clinical-trials-report.json";
+import "../../styles/clinical-trials-report.css";
+
+const all = data.views["All phases"];
+const nf = (n: number) => n.toLocaleString("en-GB");
+const pct = (a: number, b: number) => Math.round((100 * a) / b);
+const hyd = all.india.cities.findIndex((c) => c[0] === "Hyderabad");
+const findings = [
+  { v: `${pct(all.areas[0][1] as number, all.n)}%`, t: `of trials are in ${String(all.areas[0][0]).toLowerCase()}, more than twice any other therapy area.` },
+  { v: `${Math.round(all.rate!)}%`, t: "of trials that have ended were terminated or withdrawn. The rest were completed." },
+  { v: nf(all.india.cities[hyd][1] as number), t: `trials list a site in Hyderabad, second in India after New Delhi.` },
+];
+const sections = [{ id: "report", label: "The report" }, { id: "built", label: "How it is built" }, { id: "limits", label: "Reading the numbers" }, { id: "sources", label: "Sources" }];
+const tabs = ["Overview", "Therapy areas", "Countries", "Sponsors", "Completion", "India"];
+---
+<CaseStudyLayout
+  slug="clinical-trials-report"
+  sections={sections}
+  sources={[
+    { publisher: "U.S. National Library of Medicine", title: "ClinicalTrials.gov", url: "https://clinicaltrials.gov/", date: "Data of 22 December 2026" },
+    { publisher: "U.S. National Library of Medicine", title: "ClinicalTrials.gov API", url: "https://clinicaltrials.gov/data-api/api", date: "Version 2" },
+  ]}
+  cta={{ title: "Want a report like this on your own data?", text: "Tell us the questions your team asks every week. We will show you what a first version could look like.", link: { href: "/case-studies/clinical-data-platform/", label: "See the clinical data platform" } }}
+>
+  <section class="cs-band" id="report">
+    <div class="cs-wrap">
+      <ul class="ct-find">{findings.map((f) => <li><b>{f.v}</b><span>{f.t}</span></li>)}</ul>
+
+      <div class="ct" id="ct">
+        <div class="ct-head">
+          <span class="ct-logo"><svg width="28" height="27" aria-hidden="true"><use href="#smark" /></svg>Clinical trials</span>
+          <div class="ct-tabs" role="tablist" aria-label="Report pages">
+            {tabs.map((t, i) => <button type="button" role="tab" id={`ct-tab-${i}`} aria-controls="ct-body" aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{t}</button>)}
+          </div>
+        </div>
+        <div class="ct-filter">
+          <label for="ct-phase">Phase</label>
+          <select id="ct-phase">{Object.keys(data.views).map((p) => <option>{p}</option>)}</select>
+          <span id="ct-count" role="status">{nf(all.n)} studies</span>
+        </div>
+        <div class="ct-body" id="ct-body" role="tabpanel" aria-labelledby="ct-tab-0" tabindex="0"><noscript>Turn on JavaScript to see the charts.</noscript></div>
+        <p class="ct-foot">Source: ClinicalTrials.gov, U.S. National Library of Medicine. Interventional Phase 1 to 4 studies starting from January 2021.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="built">
+    <div class="cs-wrap">
+      <h2>How it is built</h2>
+      <table class="cs-table cs-table--stack" style="margin-top: 34px">
+        <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Load</th><td>Power BI reads the ClinicalTrials.gov API directly. Pressing Refresh brings in the latest records.</td></tr>
+          <tr><th scope="row">Clean</th><td>City spellings are merged (Bangalore and Bengaluru), dates are aligned, and free-text stop reasons are grouped.</td></tr>
+          <tr><th scope="row">Model</th><td>Studies link to countries, conditions, therapy areas and treatments, so one filter changes every chart.</td></tr>
+          <tr><th scope="row">Use</th><td>The Power BI file adds filters for year, therapy area and sponsor type, and a study finder that links to each registry record.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cs-band" id="limits">
+    <div class="cs-wrap cs-narrow">
+      <h2>Reading the numbers</h2>
+      <p class="cs-text" style="margin-top: 21px">Sponsors enter these records themselves, and some are out of date. The registry marks {nf(all.status.find((s) => s[0] === "Unknown")![1] as number)} of these studies as status unknown.</p>
+      <p class="cs-text">Stopped rate counts terminated and withdrawn studies against those plus completed studies. Newer trials that are still running are not in it.</p>
+      <p class="cs-text">Results posted covers studies that ended over 12 months ago. Not every study is legally required to post results, so it is not a compliance rate.</p>
+      <p class="cs-text">Therapy areas use standard medical terms. A study can count in several areas, and studies with no standard term are left out of those charts.</p>
+    </div>
+  </section>
+  <div class="ct-tip" id="ct-tip" aria-hidden="true"></div>
+</CaseStudyLayout>
+
+<script>
+  import data from "../../data/clinical-trials-report.json";
+  type Row = (string | number | null)[];
+  type View = (typeof data.views)["All phases"];
+  const views = data.views as unknown as Record<string, View>;
+  const nf = (n: number) => n.toLocaleString("en-GB");
+  const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const count = (v: number) => nf(v), percent = (v: number) => `${v}%`;
+
+  const kpis = (items: [string, string][]) => `<dl class="ct-kpis">${items.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+  const card = (title: string, sub: string, body: string, wide = false) => `<section class="ct-card${wide ? " is-wide" : ""}"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ""}${body}</section>`;
+  const bars = (rows: Row[], fmt = count, accent = "") => {
+    if (!rows.length) return `<p class="ct-none">No studies in this selection.</p>`;
+    const max = Math.max(...rows.map((r) => Number(r[1])));
+    return `<ul class="ct-bars ${accent}">${rows.map(([l, v]) => `<li data-tip="${esc(l)}: ${fmt(Number(v))}"><span>${esc(l)}</span><i><b style="width:${(Number(v) / max) * 100}%"></b></i><em>${fmt(Number(v))}</em></li>`).join("")}</ul>`;
+  };
+  // Upright columns. `on` highlights the chosen phase.
+  const cols = (rows: Row[], fmt = count, on = "") => {
+    const max = Math.max(...rows.map((r) => Number(r[1])));
+    return `<ul class="ct-cols${on ? " has-on" : ""}">${rows.map(([l, v]) => `<li class="${l === on ? "is-on" : ""}" data-tip="${esc(l)}: ${fmt(Number(v))}"><em>${fmt(Number(v))}</em><i><b style="height:${(Number(v) / max) * 100}%"></b></i><span>${esc(String(l).replace("Phase ", "P"))}</span></li>`).join("")}</ul>`;
+  };
+  const matrix = (on: string) => {
+    const max = Math.max(...data.matrix.flatMap((r) => r[1] as number[]));
+    const heads = data.phases.map((p) => String(p[0]));
+    return `<div class="cs-scroll"><table class="ct-matrix"><thead><tr><th>Therapy area</th>${heads.map((h) => `<th class="${h === on ? "is-on" : ""}">${h.replace("Phase ", "P")}</th>`).join("")}</tr></thead><tbody>${data.matrix.map(([a, vals]) => `<tr><th scope="row">${esc(a)}</th>${(vals as number[]).map((n, i) => `<td class="${heads[i] === on ? "is-on" : ""}" style="background:color-mix(in srgb, #8FA8EA ${Math.round((n / max) * 100)}%, #fff)">${nf(n)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  };
+  const show = (v: number | null, unit: string) => (v === null ? "n/a" : `${v}${unit}`);
+
+  const pages: ((v: View, phase: string) => string)[] = [
+    (v, on) => kpis([["Studies", nf(v.n)], ["Recruiting", nf(v.recruiting)], ["Median participants", nf(v.median)], ["Sponsors", nf(v.sponsors)], ["Countries", nf(v.countries)], ["Results posted", show(v.results, "%")]])
+      + card("Studies by start year", "2026 is counted to 22 December", cols(v.years))
+      + card("Studies by phase", on ? `${on} is highlighted` : "", cols(data.phases, count, on))
+      + card("Where studies stand now", "", bars(v.status))
+      + card("Top therapy areas", "A study can count in more than one", bars(v.areas)),
+    (v, on) => card("Therapy area by phase", "Number of studies. Darker cells hold more.", matrix(on), true)
+      + card("Most studied conditions", "Standard medical terms, broad terms left out", bars(v.conditions), true),
+    (v) => kpis([["Countries", nf(v.countries)], ["Study sites", nf(v.sites)], ["With a site in India", nf(v.india.n)], ["India share", `${v.india.share}%`]])
+      + card("Top 12 countries", "Studies with at least one site there", bars(v.ctry), true),
+    (v) => card("Who leads the studies", "", bars(v.types), true) + card("Top 10 lead sponsors", "", bars(v.top), true),
+    (v, on) => kpis([["Completed", nf(v.completed)], ["Stopped early", nf(v.stopped)], ["Stopped rate", show(v.rate, "%")], ["Median months to finish", show(v.months, "")]])
+      + card("Stopped rate by phase", "Terminated or withdrawn, as a share of studies that ended", cols(data.rateByPhase, percent, on))
+      + card("Why studies stop early", "Reasons typed by sponsors, grouped by keyword", bars(v.reasons, count, "is-violet"))
+      + card("Median months to primary completion", "Completed studies only", cols(data.monthsByPhase, (n) => String(n), on))
+      + card("Results posted, by sponsor type", "Studies that ended over 12 months ago. Groups under 30 are left out.", bars(v.resType, percent)),
+    (v) => kpis([["Studies", nf(v.india.n)], ["Recruiting", nf(v.india.recruiting)], ["Study sites", nf(v.india.sites)], ["Sponsors", nf(v.india.sponsors)]])
+      + card("Top cities", "Studies with at least one site in the city", bars(v.india.cities))
+      + card("Studies by start year", "2026 is counted to 22 December", cols(v.india.years))
+      + card("Top therapy areas in India", "", bars(v.india.areas))
+      + card("Top lead sponsors in India", "", bars(v.india.top)),
+  ];
+
+  const body = document.getElementById("ct-body")!, select = document.getElementById("ct-phase") as HTMLSelectElement;
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".ct-tabs button")];
+  let tab = 0;
+  const draw = () => {
+    const v = views[select.value];
+    body.innerHTML = pages[tab](v, select.selectedIndex ? select.value : "");
+    body.setAttribute("aria-labelledby", tabs[tab].id);
+    document.getElementById("ct-count")!.textContent = `${nf(v.n)} studies`;
+    tabs.forEach((b, i) => { b.setAttribute("aria-selected", String(i === tab)); b.tabIndex = i === tab ? 0 : -1; });
+  };
+  const open = (i: number) => {
+    tab = (i + tabs.length) % tabs.length;
+    draw();
+    const strip = tabs[tab].parentElement!;
+    strip.scrollTo({ left: tabs[tab].offsetLeft - strip.clientWidth / 2 + tabs[tab].offsetWidth / 2 });
+  };
+  tabs.forEach((b, i) => {
+    b.addEventListener("click", () => open(i));
+    b.addEventListener("keydown", (e) => {
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (step) { e.preventDefault(); open(i + step); tabs[tab].focus(); }
+    });
+  });
+  select.addEventListener("change", draw);
+  draw();
+
+  const tip = document.getElementById("ct-tip")!;
+  body.addEventListener("pointermove", (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-tip]");
+    tip.classList.toggle("is-on", !!el);
+    if (!el) return;
+    tip.textContent = el.dataset.tip!;
+    tip.style.left = `${Math.min(Math.max(8, e.clientX - tip.offsetWidth / 2), innerWidth - tip.offsetWidth - 8)}px`;
+    tip.style.top = `${Math.max(8, e.clientY - tip.offsetHeight - 14)}px`;
+  });
+  body.addEventListener("pointerleave", () => tip.classList.remove("is-on"));
+  addEventListener("scroll", () => tip.classList.remove("is-on"), { passive: true });
+</script>
