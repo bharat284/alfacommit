@@ -1,18 +1,20 @@
 // One place for company details used across the site.
-// Values in [BRACKETS] are placeholders still to be confirmed.
+// Leave a value empty ("") to hide it on the site until it is confirmed.
 export const site = {
   name: "AlfaCommit",
   url: "https://alfacommit.com", // GUESS: domain planned, not yet registered
   tagline: "Build. Run. Scale.",
   description:
     "AlfaCommit designs, builds, runs and modernizes data products and applications for pharma, clinical, finance, trading and education.",
-  email: "[hello@alfacommit.com]",
-  consultingEmail: "[consulting@alfacommit.com]",
+  email: "", // e.g. hello@alfacommit.com once the domain and mailbox exist
+  consultingEmail: "", // falls back to `email`
   phone: "+91 70755 04734",
   city: "Hyderabad, India",
-  responseTime: "[RESPONSE TIME]",
-  legalLine: "[REGISTERED COMPANY NAME · CIN]",
+  responseTime: "24 hours",
+  legalLine: "", // e.g. "AlfaCommit Private Limited · CIN U00000TG2027PTC000000"
   // Contact form endpoint (e.g. Formspree, Netlify Forms, a serverless function).
-  // Empty = the form opens the visitor's mail app addressed to `email`.
+  // Empty = the form opens the visitor's mail app addressed to `email`;
+  // with no email either, the form is replaced by a call-us card.
+  phoneHref: "tel:+917075504734",
   formEndpoint: import.meta.env.PUBLIC_FORM_ENDPOINT ?? "",
 };
