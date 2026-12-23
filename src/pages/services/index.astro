@@ -1,0 +1,44 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import { coreServices } from "../../data/services";
+import { specialistServices } from "../../data/specialist";
+import { site } from "../../site.config";
+import "../../styles/page.css";
+
+const groups = [
+  { title: "Build, run and advise", items: coreServices },
+  { title: "Validation and testing", items: specialistServices },
+];
+---
+<Base title={`Services: data platforms, applications, support and consulting | ${site.name}`} description="Find the right AlfaCommit service: data platforms, analytics and BI, application development, application management, data and AI consulting, GxP validation and testing.">
+  <div class="pg">
+    <PageHero eyebrow="Services" title="Start from the problem you have." lead="Find the line that sounds like your situation. Each page shows what we do, what you receive and how to begin.">
+      <p class="hero-cta"><a href="/#contact">Book a discovery call</a><a class="ghost" href="/engagement-models/">How we engage</a></p>
+    </PageHero>
+    {groups.map((g) => (
+      <section class="band">
+        <div class="wrap">
+          <h2>{g.title}</h2>
+          <div class="grid2">
+            {g.items.map((s) => (
+              <a class="tile white" href={`/services/${s.slug}/`}>
+                <h3>{s.need}</h3>
+                <p><strong>{s.name}.</strong> {s.highlights.slice(0, 3).join(". ")}.</p>
+                <span class="go">See this service →</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))}
+    <section class="band">
+      <div class="wrap">
+        <aside class="cta">
+          <div><h2>Not sure which one you need?</h2><p>Describe the problem in your own words. We reply within {site.responseTime} with a short plan.</p></div>
+          <div class="cta-links"><a href="/#contact">Tell us the problem</a></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+</Base>

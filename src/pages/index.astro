@@ -2,6 +2,8 @@
 import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
 import Pillars from "../components/Pillars.astro";
+import AboutIntro from "../components/AboutIntro.astro";
+import EngagementTeaser from "../components/EngagementTeaser.astro";
 import Approach from "../components/Approach.astro";
 import Services from "../components/Services.astro";
 import SpecialistServices from "../components/SpecialistServices.astro";
@@ -26,10 +28,12 @@ const orgLd = {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(orgLd)} />
   <Hero />
   <Pillars />
+  <AboutIntro />
   <Approach />
   <Services />
   <SpecialistServices />
   <Consulting />
+  <EngagementTeaser />
   <Tools />
   <Domains />
   <WhyUs />

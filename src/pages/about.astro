@@ -1,0 +1,121 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { company, deliveries, experienceDomains, leaders, roles, testimonials } from "../data/company";
+import { caseStudies } from "../data/case-studies";
+import { site } from "../site.config";
+import "../styles/page.css";
+
+const aboutLd = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  name: `About ${site.name}`,
+  url: new URL("/about/", site.url).href,
+  mainEntity: { "@type": "Organization", name: site.name, url: site.url, description: company.intro, email: site.email, telephone: site.phone, address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressCountry: "IN" } },
+};
+---
+<Base title={`About ${site.name}: consultants in software development and operations`} description="AlfaCommit is a team of consultants, engineers, designers and analysts experienced in software product development and operations, based in Hyderabad, India.">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(aboutLd)} />
+  <div class="pg">
+    <PageHero eyebrow={`About ${site.name}`} title={company.heading} lead={company.intro}>
+      <p class="hero-cta"><a href="/#contact">Talk to us</a><a class="ghost" href="/services/">What we do</a></p>
+    </PageHero>
+
+    <section class="band first">
+      <div class="wrap golden">
+        <div>
+          <h2>Built with the business, not only for it</h2>
+          <p class="big">{company.coCreate}</p>
+        </div>
+        <div>
+          <h3>Our vision</h3>
+          <p style="color: #4A5375; margin-bottom: 26px">{company.vision}</p>
+          <h3>How we make progress</h3>
+          <p style="color: #4A5375">{company.process}</p>
+        </div>
+      </div>
+    </section>
+
+    {leaders.length > 0 && (
+      <section class="band" id="leadership">
+        <div class="wrap">
+          <h2>Who you will work with</h2>
+          <div class="grid3 people">
+            {leaders.map((l) => (
+              <div class="tile white person">
+                {l.photo
+                  ? <img src={l.photo} width="160" height="160" alt="" loading="lazy" />
+                  : <span class="initials" aria-hidden="true">{l.name.split(" ").map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("")}</span>}
+                <h3>{l.name}</h3>
+                <p><strong>{l.role}</strong></p>
+                {l.bio && <p>{l.bio}</p>}
+                {l.linkedin && <a class="inline-link" href={l.linkedin}>LinkedIn profile</a>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="band" id="team">
+      <div class="wrap">
+        <h2>The whole team a product needs</h2>
+        <p class="intro">Everyone brings domain expertise along with IT experience, so you explain your business once.</p>
+        <div class="grid4">{roles.map((r) => <div class="tile"><h3>{r.name}</h3><p>{r.text}</p></div>)}</div>
+      </div>
+    </section>
+
+    <section class="band dark">
+      <svg width="100%" height="100%" aria-hidden="true" class="pat"><rect class="pdrift" x="-120" y="-150" width="200%" height="200%" fill="url(#archesT)"/></svg>
+      <div class="wrap">
+        <h2>Where our experience comes from</h2>
+        <ul class="domains">{experienceDomains.map((d) => <li>{d}</li>)}</ul>
+      </div>
+    </section>
+
+    {deliveries.length > 0 && (
+      <section class="band" id="delivered">
+        <div class="wrap">
+          <h2>What we have delivered</h2>
+          <div class="grid3">
+            {deliveries.map((d) => <div class="tile white"><p class="kicker">{d.domain}</p><h3>{d.outcome}</h3><p>{d.work}</p><p><strong>{d.client}</strong></p></div>)}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="band" id="work">
+      <div class="wrap">
+        <h2>See how we work</h2>
+        <p class="intro">Each piece is labelled for what it is: a client prototype, our own project or a blueprint.</p>
+        <div class="grid3">
+          {caseStudies.map((c) => (
+            <a class="tile white" href={`/case-studies/${c.slug}/`}>
+              <span class="kicker">{c.type}</span><h3>{c.title}</h3><p>{c.summary}</p><span class="go">Read case study →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {testimonials.length > 0 && (
+      <section class="band" id="testimonials">
+        <div class="wrap">
+          <h2>What clients say</h2>
+          <div class="grid2">
+            {testimonials.map((t) => <blockquote class="tile white"><p>“{t.quote}”</p><p style="margin-top: 13px"><strong>{t.name}</strong>, {t.role}{t.company && `, ${t.company}`}</p></blockquote>)}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="band">
+      <div class="wrap">
+        <aside class="cta">
+          <div><h2>Tell us what you want to build or fix</h2><p>We reply within {site.responseTime} with a short plan.</p></div>
+          <div class="cta-links"><a href="/#contact">Book a discovery call</a><a class="ghost" href="/engagement-models/">How we engage</a></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+</Base>
