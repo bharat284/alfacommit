@@ -28,7 +28,7 @@ export const roles: { name: string; text: string }[] = [
 export const experienceDomains = ["Pharmaceutical", "Finance", "Education", "Search engines", "Design and build", "Sports"];
 
 /** Leadership profiles. The section appears when the first person is added. `photo` is a path in public/. */
-export interface Leader { name: string; role: string; bio: string; photo?: string; linkedin?: string }
+export interface Leader { name: string; role: string; bio?: string; photo?: string; linkedin?: string }
 export const leaders: Leader[] = [];
 
 /** Approved client quotes only. The section appears when the first quote is added. */
