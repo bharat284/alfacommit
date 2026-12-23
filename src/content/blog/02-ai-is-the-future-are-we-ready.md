@@ -3,7 +3,7 @@ title: "AI Is the Future. But Are We Actually Ready for It?"
 slug: ai-is-the-future-are-we-ready
 seo_title: "AI Readiness: Is Your Organisation's Data Ready for AI? | AlfaCommit"
 description: "Everyone agrees AI is the future. Far fewer organisations have the data, operations and governance to use it safely. A practical look at AI readiness for regulated and data-heavy industries."
-date: 2027-01-12
+date: 2026-09-09
 author: "AlfaCommit Team"
 category: "AI & Data Strategy"
 tags: [AI readiness, AI-ready data, data governance, AI strategy, regulated industries]

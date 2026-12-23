@@ -3,7 +3,7 @@ title: "Why Validation Still Hurts in Pharma and Biotech, and How Risk-Based Tes
 slug: risk-based-validation-testing-pharma-biotech
 seo_title: "Risk-Based Computer System Validation and Testing for Pharma and Biotech | AlfaCommit"
 description: "Computer system validation in pharma and biotech still eats time, budget and morale. Here is where the pain comes from, what CSA, GAMP 5 and the new Annex 11 draft change, and how risk-based validation and testing as a service help teams move faster without losing compliance."
-date: 2027-02-23
+date: 2026-12-09
 author: "AlfaCommit Team"
 category: "Validation & Quality"
 tags: [computer system validation, CSV, CSA, risk-based validation, GxP testing, testing as a service, pharma, biotech]

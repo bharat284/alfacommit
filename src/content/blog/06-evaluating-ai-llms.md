@@ -3,7 +3,7 @@ title: "How Do You Know Your AI Is Good Enough? A Practical Guide to LLM Evaluat
 slug: llm-evaluation-how-to-evaluate-ai-models
 seo_title: "LLM Evaluation Guide: How to Test and Monitor AI Models for Business | AlfaCommit"
 description: "Benchmarks don't tell you whether an LLM will work in your business. A practical guide to evaluating large language models and RAG systems for accuracy, safety and reliability in regulated industries."
-date: 2027-02-09
+date: 2026-11-04
 author: "AlfaCommit Team"
 category: "AI Engineering"
 tags: [LLM evaluation, AI testing, RAG evaluation, AI governance, model monitoring, LLMOps]

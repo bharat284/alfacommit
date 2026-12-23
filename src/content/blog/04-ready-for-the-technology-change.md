@@ -3,7 +3,7 @@ title: "Are We Ready for the Change? The Human Side of New Technology"
 slug: ready-for-technology-change-ai-adoption
 seo_title: "AI Change Management: Helping Teams Adopt New Technology | AlfaCommit"
 description: "New technology rarely fails because of the technology. It fails because people, processes and operations were not ready for it. A practical guide to AI change management and adoption."
-date: 2027-01-26
+date: 2026-10-07
 author: "AlfaCommit Team"
 category: "Operations & Adoption"
 tags: [change management, AI adoption, digital transformation, operating model, upskilling]

@@ -3,7 +3,7 @@ title: "FAIR Data: The Unglamorous Foundation Every AI Strategy Needs"
 slug: fair-data-principles-ai-ready-data
 seo_title: "FAIR Data Principles Explained: Findable, Accessible, Interoperable, Reusable | AlfaCommit"
 description: "What FAIR data means, why it matters for AI and analytics, and how pharma, clinical, finance and education teams can apply the FAIR principles in practice without boiling the ocean."
-date: 2027-02-02
+date: 2026-10-21
 author: "AlfaCommit Team"
 category: "Data Foundations"
 tags: [FAIR data, data governance, metadata, pharma data, clinical data, AI-ready data]

@@ -3,7 +3,7 @@ title: "Are We Solving a Problem That Doesn't Exist Yet?"
 slug: are-we-solving-a-problem-that-doesnt-exist
 seo_title: "Problem-First AI: How to Choose AI Use Cases That Matter | AlfaCommit"
 description: "Many AI initiatives start with the technology and go looking for a problem. Here is how to pick AI use cases that solve real business pain in finance, pharma, clinical and trading."
-date: 2027-01-19
+date: 2026-09-23
 author: "AlfaCommit Team"
 category: "AI & Data Strategy"
 tags: [AI use cases, AI strategy, business value, problem-first, AI ROI]
