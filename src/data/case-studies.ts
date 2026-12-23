@@ -39,6 +39,17 @@ export const caseStudies: CaseStudy[] = [
     updated: "2026-12-23",
     image: { src: "/case-studies/clinical-trials/devices.webp", width: 1600, height: 1000, alt: "Mock-up of the clinical trials report on a laptop and a phone" },
   },
+  {
+    slug: "bhav-scanner",
+    domain: "Trading",
+    type: "Client prototype",
+    title: "15 food commodities, one daily market view.",
+    lead: "Bhav Scanner scores spices, grains, pulses and vegetables, compares prices across Indian mandis, and helps sellers and buyers plan the next six months.",
+    summary: "A client prototype covering Indian food commodities: daily scores, state and mandi prices, six-month forecasts and sell-or-hold planning.",
+    notice: "We made this prototype for an agri-trade client. It is not a live service. Benchmark prices for 8 of the 15 commodities follow published reports from August to October 2026. All other prices, histories and forecasts on the screens are illustrative.",
+    updated: "2026-12-23",
+    image: { src: "/case-studies/bhav-scanner/devices.webp", width: 1600, height: 1000, alt: "Mock-up of the Bhav Scanner dashboard on a laptop and its forecast page on a phone" },
+  },
 ];
 
 /** A public source cited on a case study page. */

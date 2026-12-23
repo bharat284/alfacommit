@@ -1,0 +1,86 @@
+---
+import CaseStudyLayout from "../../components/case-study/CaseStudyLayout.astro";
+import "../../styles/clinical-trials-report.css";
+
+const facts = [
+  { v: "15", t: "food commodities in four groups: spices, rice and grains, pulses, and vegetables and sugar." },
+  { v: "106", t: "mandi price rows, compared by state and region." },
+  { v: "3", t: "price paths for each of the next six months: bear, base and bull." },
+];
+const sections = [{ id: "mockups", label: "Mock-ups" }, { id: "answers", label: "What it answers" }, { id: "built", label: "How it works" }, { id: "limits", label: "What is real" }, { id: "sources", label: "Sources" }];
+const mocks = [
+  { file: "devices", alt: "Mock-up of the dashboard on a laptop, showing turmeric, with the forecast page on a phone", text: "Dashboard on a laptop, turmeric forecast on a phone" },
+  { file: "forecast", alt: "Mock-up of the six-month turmeric forecast on a laptop", text: "Forecast: six months ahead, with a band that widens each month" },
+  { file: "mandis", alt: "Mock-up of the states and mandis page on a laptop", text: "States and mandis: where the price is above or below the national rate" },
+  { file: "strategy", alt: "Mock-up of the sell or hold planner on a laptop", text: "Strategy: sell now or hold, after storage cost and loss" },
+  { file: "market-map", alt: "Mock-up of the returns heatmap for all commodities on a laptop", text: "Market map: every commodity over one week to one year" },
+];
+---
+<CaseStudyLayout
+  slug="bhav-scanner"
+  sections={sections}
+  sources={[
+    { publisher: "Spices Board India", title: "Spice Market Weekly, week ending 22 August 2026", url: "https://indianspices.com/indianspices/sites/default/files/22.08.2026%20Spicemarkets.pdf", date: "22 August 2026", note: "Cumin, cardamom, pepper and chilli." },
+    { publisher: "DT Next", title: "Turmeric price hits Rs 20,799 per quintal in Erode amid lower production", url: "https://www.dtnext.in/news/tamilnadu/turmeric-price-hits-rs-20799-per-quintal-in-erode-amid-lower-production", date: "14 October 2026" },
+    { publisher: "Free Press Journal", title: "New red onion arrives at Lasalgaon market", url: "https://www.freepressjournal.in/pune/nashik-new-red-onion-arrives-at-lasalgaon-market-fetches-3400-per-quintal", date: "23 October 2026" },
+    { publisher: "Acrop, from Agmarknet data", title: "Tur prices in Latur", url: "https://acrop.app/prices/tur/maharashtra/latur", date: "Updated daily", note: "The prototype uses the 31 October 2026 price." },
+    { publisher: "Acrop, from Agmarknet data", title: "Paddy prices in Amritsar", url: "https://acrop.app/prices/paddybasmati/punjab/amritsar", date: "Updated daily", note: "The prototype uses the 30 October 2026 price." },
+  ]}
+  cta={{ title: "Want a market view like this for your business?", text: "Tell us what you buy or sell and which prices you check every day. We will show you what a first version could look like.", link: { href: "/case-studies/clinical-trials-report/", label: "See the clinical trials report" } }}
+>
+  <section class="cs-band">
+    <div class="cs-wrap">
+      <ul class="ct-find" style="margin: 0">{facts.map((f) => <li><b>{f.v}</b><span>{f.t}</span></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--dark" id="mockups">
+    <div class="cs-wrap">
+      <h2>On a laptop, on a phone</h2>
+      <p class="cs-lead">Mock-ups made from the working prototype, as it stood on 3 November 2026. Most figures on the screens are sample data.</p>
+      <div class="ct-mocks">
+        {mocks.map((m) => <figure><img src={`/case-studies/bhav-scanner/${m.file}.webp`} width="1600" height="1000" alt={m.alt} loading="lazy" /><figcaption>{m.text}</figcaption></figure>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="answers">
+    <div class="cs-wrap">
+      <h2>What it answers</h2>
+      <table class="cs-table" style="margin-top: 34px">
+        <thead><tr><th>Question</th><th>Where to look</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">What needs attention today?</th><td>The dashboard ranks the top picks in each group and lists the news and events behind them.</td></tr>
+          <tr><th scope="row">Where is the price better?</th><td>States and mandis shows each market against the national rate, with its lowest, usual and highest price.</td></tr>
+          <tr><th scope="row">Should I sell now or hold?</th><td>The seller planner takes off storage cost and loss for each month you wait.</td></tr>
+          <tr><th scope="row">Should I buy now or in parts?</th><td>The buyer planner compares buying everything today with spreading it over later months.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cs-band" id="built">
+    <div class="cs-wrap">
+      <h2>How it works</h2>
+      <table class="cs-table" style="margin-top: 34px; background: none">
+        <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Collect</th><td>The live version is designed to read Agmarknet mandi prices, the daily NCDEX and MCX price files (bhavcopy), Spices Board reports, weather bulletins and government notices.</td></tr>
+          <tr><th scope="row">Score</th><td>Fixed rules add or take away points for trend, momentum, supply, season and recent events. Each score shows the points behind it.</td></tr>
+          <tr><th scope="row">Forecast</th><td>Seasonal pattern, supply and recent momentum give a base path. The bear and bull paths move further apart each month.</td></tr>
+          <tr><th scope="row">Plan</th><td>The planners turn the three paths into a rupee gain or loss for the quantity you enter.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cs-band cs-band--white" id="limits">
+    <div class="cs-wrap cs-narrow">
+      <h2>What is real, and what is not yet</h2>
+      <p class="cs-text" style="margin-top: 21px">Benchmark prices for turmeric, cumin, cardamom, pepper, chilli, basmati paddy, tur and onion follow the published reports listed below. They were current when the prototype was built, not today.</p>
+      <p class="cs-text">The other seven benchmark prices, the individual mandi prices, the price histories and the events tagged "sample" are illustrative. Scores and forecasts are calculated from them, so they are illustrative too.</p>
+      <p class="cs-text">The forecast has not been tested against past prices. A live version needs daily data feeds and a model fitted on ten or more years of mandi prices.</p>
+      <p class="cs-text">Bhav Scanner is a research aid. It is not trading or investment advice.</p>
+    </div>
+  </section>
+</CaseStudyLayout>
