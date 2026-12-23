@@ -1,15 +1,86 @@
-<header style="background: #0E1326; border-bottom: 1px solid #222B52; position: relative">
-<div style="max-width: 1232px; margin: 0 auto; padding: 0 34px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 21px; flex-wrap: wrap; padding-top: 13px; padding-bottom: 13px">
-<a href="/" style="display: flex; align-items: center; gap: 13px; text-decoration: none; color: #FFFFFF; min-height: 44px">
-<svg width="36" height="35" aria-hidden="true"><use href="#smark"/></svg>
-<span style="font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -.02em">Alfa<span style="color: #84CEEB">Commit</span></span></a>
-<nav aria-label="Main" style="display: flex; align-items: center; gap: 13px 26px; flex-wrap: wrap; font-size: 16px; font-weight: 600">
-<a href="/#services" style="color: #E6EBFF; text-decoration: none">Services</a>
-<a href="/#consulting" style="color: #E6EBFF; text-decoration: none">Consulting</a>
-<a href="/#tools" style="color: #E6EBFF; text-decoration: none">Tools</a>
-<a href="/#domains" style="color: #E6EBFF; text-decoration: none">Domains</a>
-<a href="/#insights" style="color: #E6EBFF; text-decoration: none">Insights</a>
-<a href="/case-studies/" style="color: #E6EBFF; text-decoration: none">Case studies</a>
-<a href="/research/" style="color: #E6EBFF; text-decoration: none">Research</a>
-<a href="/#contact" style="background: #3D63D1; color: #FFFFFF; text-decoration: none; padding: 12px 21px; border-radius: 8px">Talk to us</a>
-</nav></div></header>
+---
+const links = [
+  { href: "/#services", label: "Services" },
+  { href: "/#consulting", label: "Consulting" },
+  { href: "/#tools", label: "Tools" },
+  { href: "/#domains", label: "Domains" },
+  { href: "/#insights", label: "Insights" },
+  { href: "/case-studies/", label: "Case studies" },
+  { href: "/research/", label: "Research" },
+];
+---
+<header class="hdr">
+  <div class="bar">
+    <a href="/" class="brand">
+      <svg width="36" height="35" aria-hidden="true"><use href="#smark"/></svg>
+      <span>Alfa<span class="c">Commit</span></span>
+    </a>
+    <nav aria-label="Main" class="desk">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <a href="/#contact" class="cta">Talk to us</a>
+    </nav>
+    <div class="mob">
+      <a href="/#contact" class="cta">Talk to us</a>
+      <button type="button" class="burger" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <nav id="mobile-menu" aria-label="Main" class="panel" hidden>
+    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+  </nav>
+</header>
+
+<style>
+  .hdr { background: #0E1326; border-bottom: 1px solid #222B52; position: sticky; top: 0; z-index: 50; }
+  .bar { max-width: 1232px; margin: 0 auto; padding: 13px 34px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 21px; }
+  .brand { display: flex; align-items: center; gap: 13px; text-decoration: none; color: #FFFFFF; min-height: 44px; flex: none; }
+  .brand > span { font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -.02em; }
+  .c { color: #84CEEB; }
+  .desk { display: flex; align-items: center; gap: 26px; font-size: 16px; font-weight: 600; }
+  .desk a, .panel a { color: #E6EBFF; text-decoration: none; }
+  .desk a:not(.cta):hover, .panel a:hover { color: #84CEEB; }
+  .cta { background: #3D63D1; color: #FFFFFF !important; text-decoration: none; padding: 0 21px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 8px; font-weight: 700; white-space: nowrap; }
+  .mob { display: none; align-items: center; gap: 8px; }
+  .burger { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #FFFFFF; border: 1px solid #2E3A66; border-radius: 8px; cursor: pointer; }
+  .burger path { transition: transform .2s ease, opacity .2s ease; transform-origin: 12px 12px; }
+  .burger[aria-expanded="true"] .l1 { transform: translateY(5px) rotate(45deg); }
+  .burger[aria-expanded="true"] .l2 { opacity: 0; }
+  .burger[aria-expanded="true"] .l3 { transform: translateY(-5px) rotate(-45deg); }
+  .panel { border-top: 1px solid #222B52; padding: 8px 21px 21px; display: flex; flex-direction: column; font-size: 18px; font-weight: 600; }
+  .panel[hidden] { display: none; }
+  .panel a { padding: 13px 0; border-bottom: 1px solid #1C2650; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; }
+  @media (max-width: 1100px) {
+    .desk { display: none; }
+    .mob { display: flex; }
+    .bar { padding: 8px 21px; }
+  }
+  @media (min-width: 1101px) { .panel { display: none !important; } }
+  @media (max-width: 440px) {
+    .bar { gap: 13px; padding: 8px 16px; }
+    .brand { gap: 10px; }
+    .brand > span { font-size: 20px; }
+    .brand svg { width: 30px; height: 29px; }
+    .mob .cta { padding: 0 13px; font-size: 15px; }
+  }
+  @media (max-width: 340px) { .mob .cta { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .burger path { transition: none; } }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>(".burger");
+  const panel = document.getElementById("mobile-menu");
+  if (btn && panel) {
+    const set = (open: boolean) => {
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      panel.hidden = !open;
+    };
+    btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+    panel.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { set(false); btn.focus(); } });
+    window.matchMedia("(min-width: 1101px)").addEventListener("change", (m) => { if (m.matches) set(false); });
+  }
+</script>

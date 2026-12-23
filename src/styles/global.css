@@ -17,7 +17,7 @@
   --ac-max: 1232px;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 body { margin: 0; }
 .site {
   font-family: "Inter Variable", Inter, system-ui, sans-serif;
@@ -26,7 +26,7 @@ body { margin: 0; }
   font-size: 16px;
   line-height: 1.618;
   position: relative;
-  overflow: hidden;
+  overflow-x: clip; /* clip, not hidden, so the sticky header works */
 }
 
 a { color: var(--ac-btn); }
