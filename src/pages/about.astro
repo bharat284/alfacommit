@@ -8,7 +8,7 @@ import { site } from "../site.config";
 import "../styles/page.css";
 
 const people = [
-  { id: "leadership", title: "Our leaders", items: leaders.filter((l) => l.lead) },
+  { id: "leadership", title: `The minds behind ${site.name}`, items: leaders.filter((l) => l.lead) },
   { id: "people", title: "Our team", items: leaders.filter((l) => !l.lead) },
 ];
 const aboutLd = {
