@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import GajaStory from "../components/GajaStory.astro";
 import PageHero from "../components/PageHero.astro";
 import { company, deliveries, experienceDomains, leaders, roles, testimonials } from "../data/company";
 import { caseStudies } from "../data/case-studies";
@@ -35,6 +36,8 @@ const aboutLd = {
         </div>
       </div>
     </section>
+
+    <GajaStory />
 
     {leaders.length > 0 && (
       <section class="band" id="leadership">
