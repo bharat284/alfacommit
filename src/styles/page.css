@@ -59,16 +59,20 @@
   .cmp td { color: #4A5375; width: 27%; }
   .person { display: flex; flex-direction: column; gap: 8px; }
   .person { align-items: center; text-align: center; }
+  .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 21px; }
+  .people .tile { flex: 0 1 calc((100% - 63px) / 4); box-sizing: border-box; }
+  .people.leads .tile { flex-basis: calc((100% - 21px) / 2); }
+  .leads .person img { width: 200px; height: 200px; }
   .person img { width: 160px; height: 160px; }
   .initials { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #16246A; color: #fff; font-family: 'Manrope Variable', Manrope, sans-serif; font-weight: 800; font-size: 24px; margin-bottom: 5px; }
   blockquote { margin: 0; }
   @media (max-width: 760px) {
-    .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
-    .people > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+    .people { gap: 13px; }
+    .people .tile, .people.leads .tile { flex-basis: calc((100% - 13px) / 2); }
     .people .tile { padding: 13px; }
     .people h3 { font-size: 17px; }
     .people p { font-size: 15px; line-height: 1.4; }
-    .people img { width: 116px; height: 116px; }
+    .people .person img { width: 116px; height: 116px; }
     .golden { grid-template-columns: minmax(0, 1fr); }
     .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; width: auto; }
     .cmp thead { display: none; }
