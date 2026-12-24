@@ -28,10 +28,10 @@ export const roles: { name: string; text: string }[] = [
 export const experienceDomains = ["Pharmaceutical", "Finance", "Education", "Search engines", "Design and build", "Sports"];
 
 /** Team profiles: name and specialty only. List only people who have agreed. `photo` is a path in public/ (the Gaja mascot, one pose per role); without it, initials are shown. */
-export interface Leader { name: string; role: string; bio?: string; photo?: string; linkedin?: string; /** Shown first, as the minds behind the company. */ lead?: boolean }
+export interface Leader { name: string; role?: string; bio?: string; photo?: string; linkedin?: string; /** Shown first, under "Minds behind the idea". */ lead?: boolean }
 export const leaders: Leader[] = [
-  { name: "Heena Jain", role: "Partner, mobile app development specialist", photo: "/team/gaja-role-mobile.svg", lead: true },
-  { name: "Bharat Das", role: "Founder and Partner", photo: "/team/gaja-role-founder.svg", lead: true },
+  { name: "Heena Jain", photo: "/team/gaja-role-mobile.svg", lead: true },
+  { name: "Bharat Das", photo: "/team/gaja-role-founder.svg", lead: true },
   { name: "Srinivas Kadakanchi", role: "Architect", photo: "/team/gaja-role-architect.svg" },
   { name: "Velpula Achyuth Yadav", role: "UI/UX designer and product planner", photo: "/team/gaja-role-uiux.svg" },
   { name: "Gaurav Chouhan", role: "Full stack developer", photo: "/team/gaja-role-fullstack.svg" },

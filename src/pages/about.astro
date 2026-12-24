@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import GajaStory from "../components/GajaStory.astro";
 import PageHero from "../components/PageHero.astro";
 import { company, deliveries, experienceDomains, leaders, roles, testimonials } from "../data/company";
 import { caseStudies } from "../data/case-studies";
@@ -8,7 +7,7 @@ import { site } from "../site.config";
 import "../styles/page.css";
 
 const people = [
-  { id: "leadership", title: `The minds behind ${site.name}`, items: leaders.filter((l) => l.lead) },
+  { id: "leadership", title: "Minds behind the idea", items: leaders.filter((l) => l.lead) },
   { id: "people", title: "Our team", items: leaders.filter((l) => !l.lead) },
 ];
 const aboutLd = {
@@ -41,7 +40,6 @@ const aboutLd = {
       </div>
     </section>
 
-    <GajaStory />
 
     {people.map((g) => g.items.length > 0 && (
       <section class="band" id={g.id}>
@@ -54,7 +52,7 @@ const aboutLd = {
                   ? <img src={l.photo} width="160" height="160" alt="" loading="lazy" />
                   : <span class="initials" aria-hidden="true">{l.name.split(" ").map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("")}</span>}
                 <h3>{l.name}</h3>
-                <p><strong>{l.role}</strong></p>
+                {l.role && <p><strong>{l.role}</strong></p>}
                 {l.bio && <p>{l.bio}</p>}
                 {l.linkedin && <a class="inline-link" href={l.linkedin}>LinkedIn profile</a>}
               </div>
