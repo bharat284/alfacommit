@@ -6,6 +6,10 @@ import { caseStudies } from "../data/case-studies";
 import { site } from "../site.config";
 import "../styles/page.css";
 
+const people = [
+  { id: "leadership", title: "Minds behind the idea", items: leaders.filter((l) => l.lead) },
+  { id: "people", title: "Our team", items: leaders.filter((l) => !l.lead) },
+];
 const aboutLd = {
   "@context": "https://schema.org",
   "@type": "AboutPage",
@@ -36,18 +40,19 @@ const aboutLd = {
       </div>
     </section>
 
-    {leaders.length > 0 && (
-      <section class="band" id="leadership">
+
+    {people.map((g) => g.items.length > 0 && (
+      <section class="band" id={g.id}>
         <div class="wrap">
-          <h2>Who you will work with</h2>
-          <div class="grid3 people">
-            {leaders.map((l) => (
+          <h2>{g.title}</h2>
+          <div class:list={["people", { leads: g.id === "leadership" }]}>
+            {g.items.map((l) => (
               <div class="tile white person">
                 {l.photo
                   ? <img src={l.photo} width="160" height="160" alt="" loading="lazy" />
                   : <span class="initials" aria-hidden="true">{l.name.split(" ").map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("")}</span>}
                 <h3>{l.name}</h3>
-                <p><strong>{l.role}</strong></p>
+                {l.role && <p><strong>{l.role}</strong></p>}
                 {l.bio && <p>{l.bio}</p>}
                 {l.linkedin && <a class="inline-link" href={l.linkedin}>LinkedIn profile</a>}
               </div>
@@ -55,7 +60,7 @@ const aboutLd = {
           </div>
         </div>
       </section>
-    )}
+    ))}
 
     <section class="band" id="team">
       <div class="wrap">
